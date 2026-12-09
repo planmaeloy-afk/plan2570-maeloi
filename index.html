@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแผนดำเนินงานและการติดตามประเมินผลแผนฯ - อบต.แม่ลอย</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2344/2344657.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f7f9;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="sticky top-0 z-30 shadow-md">
+        <div class="grid grid-cols-5 h-1.5 w-full">
+            <div class="bg-[#E64A19]"></div>
+            <div class="bg-[#F57C00]"></div>
+            <div class="bg-[#FBC02D]"></div>
+            <div class="bg-[#7CB342]"></div>
+            <div class="bg-[#0088CC]"></div>
+        </div>
+
+        <div class="bg-gradient-to-r from-[#00527A] via-[#0073AD] to-[#0088CC] text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-[#FBC02D] text-[#004466] p-2.5 rounded-xl shadow-md shrink-0 ring-2 ring-white/30">
+                            <i data-lucide="clipboard-check" class="w-6 h-6 stroke-[2.5]"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="font-heading text-lg sm:text-xl font-bold tracking-tight text-white drop-shadow-xs">
+                                    ระบบแผนดำเนินงานและการติดตามประเมินผลแผนฯ
+                                </h1>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FBC02D] text-slate-900 shadow-2xs">
+                                    ปีงบประมาณ พ.ศ. 2570
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-sky-100 mt-0.5">
+                                องค์การบริหารส่วนตำบลแม่ลอย อำเภอเทิง จังหวัดเชียงราย
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- Action Toolbar (โหมดประชาชน: ดูข้อมูลและดาวน์โหลดเอกสาร PDF) -->
+        <div class="bg-white border-l-4 border-[#0088CC] rounded-r-xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs sm:text-sm text-slate-700 shadow-xs border border-slate-200">
+            <div class="flex items-start sm:items-center gap-2.5">
+                <i data-lucide="info" class="w-5 h-5 text-[#0088CC] shrink-0 mt-0.5 sm:mt-0"></i>
+                <div>
+                    <span class="font-bold text-slate-900">สถานะห้วงเวลาอ้างอิง:</span> ตรวจสอบเทียบกับ <span id="currentSimLabel" class="font-bold underline text-[#0088CC]">กุมภาพันธ์ 2570</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 text-[#00527A] border border-sky-200 text-xs font-semibold">
+                    <i data-lucide="eye" class="w-4 h-4 text-[#0088CC]"></i>
+                    <span>ระบบเปิดเผยข้อมูลสำหรับประชาชน</span>
+                </span>
+                <button type="button" onclick="openDocumentsArchiveModal()" class="cursor-pointer inline-flex items-center gap-1.5 bg-[#E64A19] hover:bg-[#D84315] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-xs transition">
+                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                    <span>ดาวน์โหลดเอกสารแผนฯ (PDF)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <button type="button" onclick="resetFilters()" title="คลิกเพื่อแสดงโครงการทั้งหมด"
+                class="text-left bg-[#0088CC] hover:bg-[#0073AD] text-white rounded-xl p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-sky-100 group-hover:text-white">โครงการทั้งหมด</span>
+                    <div class="p-1 bg-white/20 rounded-md">
+                        <i data-lucide="folder-kanban" class="w-3.5 h-3.5 text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-1.5 flex items-baseline justify-between gap-1">
+                    <div>
+                        <span id="statTotal" class="font-heading text-xl font-bold leading-none">0</span>
+                        <span class="text-[11px] text-sky-100 ml-0.5">รายการ</span>
+                    </div>
+                    <span class="text-[11px] text-sky-100 truncate">งบ <span id="statTotalBudget" class="font-bold text-white">0</span> บ.</span>
+                </div>
+            </button>
+
+            <button type="button" onclick="filterByStatus('DUE_PENDING')"
+                class="text-left bg-[#E64A19] hover:bg-[#D84315] text-white rounded-xl p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-orange-100 group-hover:text-white">ครบกำหนด (รอรายงาน)</span>
+                    <div class="p-1 bg-white/20 rounded-md">
+                        <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-1.5 flex items-baseline justify-between gap-1">
+                    <div>
+                        <span id="statDuePending" class="font-heading text-xl font-bold leading-none">0</span>
+                        <span class="text-[11px] text-orange-100 ml-0.5">รายการ</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-amber-200">ดูรายการ →</span>
+                </div>
+            </button>
+
+            <button type="button" onclick="filterByStatus('REPORTED')"
+                class="text-left bg-[#7CB342] hover:bg-[#689F38] text-white rounded-xl p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-lime-100 group-hover:text-white">รายงานผลแล้ว</span>
+                    <div class="p-1 bg-white/20 rounded-md">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-1.5 flex items-baseline justify-between gap-1">
+                    <div>
+                        <span id="statReported" class="font-heading text-xl font-bold leading-none">0</span>
+                        <span class="text-[11px] text-lime-100 ml-0.5">รายการ</span>
+                    </div>
+                    <span class="text-[11px] text-lime-100 truncate">เบิก <span id="statActualBudget" class="font-bold text-white">0</span> บ.</span>
+                </div>
+            </button>
+
+            <button type="button" onclick="filterByStatus('IN_PROGRESS')"
+                class="text-left bg-[#F57C00] hover:bg-[#EF6C00] text-white rounded-xl p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-orange-100 group-hover:text-white">อยู่ระหว่างดำเนินการ</span>
+                    <div class="p-1 bg-white/20 rounded-md">
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-1.5 flex items-baseline justify-between gap-1">
+                    <div>
+                        <span id="statInProgress" class="font-heading text-xl font-bold leading-none">0</span>
+                        <span class="text-[11px] text-orange-100 ml-0.5">รายการ</span>
+                    </div>
+                    <span class="text-[11px] text-orange-100">ในห้วงเวลา</span>
+                </div>
+            </button>
+
+            <button type="button" onclick="filterByStatus('UPCOMING')"
+                class="text-left bg-[#FBC02D] hover:bg-[#F9A825] text-slate-900 rounded-xl p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between col-span-2 sm:col-span-1">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-bold text-slate-800">ยังไม่ถึงกำหนด</span>
+                    <div class="p-1 bg-slate-900/10 rounded-md">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-900"></i>
+                    </div>
+                </div>
+                <div class="mt-1.5 flex items-baseline justify-between gap-1">
+                    <div>
+                        <span id="statUpcoming" class="font-heading text-xl font-bold text-slate-900 leading-none">0</span>
+                        <span class="text-[11px] font-medium text-slate-800 ml-0.5">รายการ</span>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-800">เดือนถัดไป</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- Filters & Search Bar -->
+        <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-200">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                <div class="md:col-span-3 relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                    <input type="text" id="searchInput" placeholder="ค้นหาชื่อโครงการ, สถานที่, งบ..." 
+                        class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:bg-white transition">
+                </div>
+
+                <div class="md:col-span-3">
+                    <select id="planBatchFilter" class="w-full px-3 py-1.5 text-sm bg-sky-50/70 border border-sky-300 text-[#00527A] font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:bg-white">
+                        <option value="ALL">ทุกรอบแผนการดำเนินงาน</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <select id="deptFilter" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:bg-white">
+                        <option value="ALL">ทุกหน่วยงานรับผิดชอบ</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <select id="strategyFilter" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:bg-white">
+                        <option value="ALL">ทุกยุทธศาสตร์</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <select id="statusFilter" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:bg-white font-medium">
+                        <option value="ALL">สถานะทั้งหมด</option>
+                        <option value="DUE_PENDING">🔴 ครบกำหนด (รอรายงาน)</option>
+                        <option value="REPORTED">🟢 รายงานผลแล้ว</option>
+                        <option value="IN_PROGRESS">🟠 อยู่ระหว่างดำเนินการ</option>
+                        <option value="UPCOMING">🟡 ยังไม่ถึงกำหนด</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Table / Card List -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-slate-50 to-sky-50/60 border-b border-slate-300 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-6 rounded-full bg-[#0088CC]"></span>
+                    <h2 class="font-heading font-bold text-base sm:text-lg text-slate-900">
+                        บัญชีโครงการในแผนการดำเนินงาน (<span id="filteredCount" class="text-[#0088CC]">0</span> รายการ)
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#E64A19]"></span>ครบกำหนดแล้ว</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F57C00]"></span>อยู่ระหว่างดำเนินการ</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FBC02D]"></span>ยังไม่ถึงกำหนด</span>
+                </div>
+            </div>
+
+            <!-- Desktop Table View -->
+            <div class="hidden lg:block overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#00527A] text-white text-xs font-heading tracking-wide divide-x divide-[#0073AD]">
+                            <th class="py-3.5 px-3 w-14 text-center">ลำดับ</th>
+                            <th class="py-3.5 px-4">โครงการ / กิจกรรม <span class="font-normal text-sky-200">(คลิกชื่อโครงการเพื่อดูรายละเอียดและดาวน์โหลดไฟล์)</span></th>
+                            <th class="py-3.5 px-4 w-36 text-right">งบประมาณ (บาท)</th>
+                            <th class="py-3.5 px-4 w-44 text-center">ห้วงเวลาดำเนินการ</th>
+                            <th class="py-3.5 px-4 w-36 text-center">หน่วยงานหลัก</th>
+                            <th class="py-3.5 px-4 w-44 text-center">สถานะห้วงเวลา</th>
+                            <th class="py-3.5 px-4 w-52 text-center">ผลการดำเนินงาน</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projectTableBody" class="divide-y divide-slate-300 text-sm"></tbody>
+                </table>
+            </div>
+
+            <!-- Mobile / Tablet Card View -->
+            <div id="projectCardList" class="lg:hidden divide-y divide-slate-200"></div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-12 px-4 text-center">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
+                    <i data-lucide="search-x" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-heading font-semibold text-slate-700">ไม่พบโครงการที่ตรงกับเงื่อนไขการค้นหา</h3>
+                <p class="text-sm text-slate-500 mt-1">ลองเปลี่ยนคำค้นหา หรือล้างตัวกรองเพื่อดูรายการทั้งหมด</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-[#0088CC] text-white text-sm font-medium rounded-lg hover:bg-[#006BA1] transition cursor-pointer">
+                    ล้างตัวกรองทั้งหมด
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>ระบบติดตามและประเมินผลแผนพัฒนาท้องถิ่น (แบบ ผด.02) • องค์การบริหารส่วนตำบลแม่ลอย</div>
+            <div>ข้อมูลอ้างอิง: แผนการดำเนินงานประจำปีงบประมาณ พ.ศ. 2570</div>
+        </div>
+    </footer>
+
+    <!-- Modal: รายละเอียดโครงการและผลการรายงาน -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div onclick="closeDetailModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full border border-slate-200">
+                <div class="bg-[#00527A] px-6 py-4 flex items-center justify-between text-white">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-[#FBC02D]"></i>
+                        <h3 class="font-heading text-base sm:text-lg font-bold">
+                            รายละเอียดข้อมูลโครงการตามแผนดำเนินงาน (ผด.02)
+                        </h3>
+                    </div>
+                    <button type="button" onclick="closeDetailModal()" class="text-sky-200 hover:text-white p-1 rounded-lg transition cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div id="detailModalContent" class="p-6 max-h-[80vh] overflow-y-auto space-y-5"></div>
+
+                <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
+                    <button type="button" onclick="closeDetailModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-xl transition cursor-pointer">
+                        ปิดหน้าต่าง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: ดาวน์โหลดเอกสารแผนดำเนินงานและประกาศแก้ไข/เพิ่มเติม -->
+    <div id="documentsArchiveModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div onclick="closeDocumentsArchiveModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full border border-slate-200">
+                <div class="bg-[#00527A] px-6 py-4 flex items-center justify-between text-white">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="folder-down" class="w-5 h-5 text-[#FBC02D]"></i>
+                        <h3 class="font-heading text-base sm:text-lg font-bold">
+                            ดาวน์โหลดเอกสารแผนการดำเนินงาน และประกาศแก้ไข/เพิ่มเติม
+                        </h3>
+                    </div>
+                    <button type="button" onclick="closeDocumentsArchiveModal()" class="text-sky-200 hover:text-white p-1 rounded-lg cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div id="documentsArchiveList" class="p-6 max-h-[78vh] overflow-y-auto space-y-4"></div>
+
+                <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
+                    <button type="button" onclick="closeDocumentsArchiveModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-xl cursor-pointer">
+                        ปิดหน้าต่าง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full bg-slate-950 rounded-2xl overflow-hidden shadow-2xl border border-slate-800">
+            <button type="button" onclick="closeLightbox()" class="absolute top-3 right-3 z-10 bg-black/60 hover:bg-black text-white p-2 rounded-full transition cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center justify-center bg-black max-h-[75vh]">
+                <img id="lightboxImg" src="" alt="ภาพประกอบโครงการ" class="max-h-[75vh] w-auto object-contain">
+            </div>
+            <div class="p-4 bg-slate-900 text-white flex items-center justify-between gap-4">
+                <div>
+                    <div id="lightboxProjectTitle" class="text-xs text-sky-400 font-medium">ชื่อโครงการ</div>
+                    <div id="lightboxCaption" class="text-sm font-semibold mt-0.5">คำอธิบายภาพ</div>
+                </div>
+                <span id="lightboxIndex" class="text-xs bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300 shrink-0">1 / 4</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="syncOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-2xs flex items-center justify-center">
+        <div class="bg-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-200">
+            <div class="w-5 h-5 border-2 border-[#0088CC] border-t-transparent rounded-full animate-spin"></div>
+            <span id="syncOverlayText" class="text-sm font-bold text-slate-800">กำลังโหลดข้อมูลแผนการดำเนินงาน อบต.แม่ลอย...</span>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+        <i data-lucide="check-circle" class="w-5 h-5 text-[#7CB342]"></i>
+        <span id="toastMessage">แจ้งเตือน</span>
+    </div>
+
+    <script>
+        // ลิงก์ Google Apps Script Web App สำหรับดึงข้อมูลแบบเรียลไทม์
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzgpatmVkmii8uQ-OAknrfi-HwRt8mYOxRI_Y-15S8IVxleeiurlnYt3VRU1MavGg/exec';
+
+        const FISCAL_MONTHS = [
+            { index: 0, short: 'ต.ค. 69', full: 'ตุลาคม 2569' },
+            { index: 1, short: 'พ.ย. 69', full: 'พฤศจิกายน 2569' },
+            { index: 2, short: 'ธ.ค. 69', full: 'ธันวาคม 2569' },
+            { index: 3, short: 'ม.ค. 70', full: 'มกราคม 2570' },
+            { index: 4, short: 'ก.พ. 70', full: 'กุมภาพันธ์ 2570' },
+            { index: 5, short: 'มี.ค. 70', full: 'มีนาคม 2570' },
+            { index: 6, short: 'เม.ย. 70', full: 'เมษายน 2570' },
+            { index: 7, short: 'พ.ค. 70', full: 'พฤษภาคม 2570' },
+            { index: 8, short: 'มิ.ย. 70', full: 'มิถุนายน 2570' },
+            { index: 9, short: 'ก.ค. 70', full: 'กรกฎาคม 2570' },
+            { index: 10, short: 'ส.ค. 70', full: 'สิงหาคม 2570' },
+            { index: 11, short: 'ก.ย. 70', full: 'กันยายน 2570' }
+        ];
+
+        const FIELD_LABELS = {
+            name: 'โครงการ',
+            detail: 'รายละเอียดของกิจกรรมที่เกิดขึ้นจากโครงการ',
+            budget: 'งบประมาณ (บาท)',
+            location: 'สถานที่ดำเนินการ',
+            dept: 'หน่วยงานรับผิดชอบหลัก',
+            period: 'ห้วงเวลาดำเนินการ (เริ่มต้น - สิ้นสุด)'
+        };
+
+        let planBatchesRegistry = {};
+        let planChangeLogs = [];
+        let projectsData = [];
+
+        function detectRealFiscalMonthIndex() {
+            const now = new Date();
+            const thaiYear = now.getFullYear() + 543;
+            const month = now.getMonth();
+            if (thaiYear < 2569 || (thaiYear === 2569 && month < 9)) return 4;
+            if (thaiYear === 2569 && month >= 9) return month - 9;
+            if (thaiYear === 2570 && month <= 8) return month + 3;
+            return 12;
+        }
+
+        let currentSimMonth = detectRealFiscalMonthIndex();
+
+        function setSyncLoading(isLoading, text = "กำลังโหลดข้อมูลแผนการดำเนินงาน อบต.แม่ลอย...") {
+            const overlay = document.getElementById('syncOverlay');
+            document.getElementById('syncOverlayText').textContent = text;
+            if (isLoading) overlay.classList.remove('hidden');
+            else overlay.classList.add('hidden');
+        }
+
+        async function loadPublicDataFromGAS() {
+            setSyncLoading(true, "กำลังโหลดข้อมูลโครงการจากฐานข้อมูล อบต.แม่ลอย...");
+            try {
+                const response = await fetch(`${GAS_WEB_APP_URL}?action=getPublicData`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const res = await response.json();
+                setSyncLoading(false);
+
+                if (!res || res.status !== 'success') {
+                    showToast('ไม่สามารถโหลดข้อมูลได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง');
+                    return;
+                }
+
+                projectsData = Array.isArray(res.projects)
+                    ? res.projects.map(p => ({
+                        ...p,
+                        report: (p.report && typeof p.report === 'object' && p.report.execStatus) ? p.report : null
+                    }))
+                    : [];
+
+                if (res.batches && Object.keys(res.batches).length > 0) {
+                    planBatchesRegistry = res.batches;
+                }
+                if (Array.isArray(res.changeLogs)) {
+                    planChangeLogs = res.changeLogs;
+                }
+
+                populateFilters();
+                updateDashboardStats();
+                renderTable();
+            } catch (err) {
+                setSyncLoading(false);
+                console.error(err);
+                showToast('เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล กรุณารีเฟรชหน้าเว็บ');
+            }
+        }
+
+        function getTimelineStatus(project) {
+            if (project.report !== null) return 'REPORTED';
+            if (currentSimMonth > project.endMonth) return 'DUE_PENDING';
+            if (currentSimMonth >= project.startMonth && currentSimMonth <= project.endMonth) return 'IN_PROGRESS';
+            return 'UPCOMING';
+        }
+
+        function formatMoney(num) {
+            return Number(num || 0).toLocaleString('th-TH');
+        }
+
+        function formatMonthRange(startIdx, endIdx) {
+            const s = FISCAL_MONTHS[startIdx]?.short || '';
+            const e = FISCAL_MONTHS[endIdx]?.short || '';
+            return startIdx === endIdx ? s : `${s} - ${e}`;
+        }
+
+        function populateFilters() {
+            const batchSelect = document.getElementById('planBatchFilter');
+            const deptSelect = document.getElementById('deptFilter');
+            const strategySelect = document.getElementById('strategyFilter');
+
+            const batches = [...new Set(projectsData.map(p => p.planRound).filter(Boolean))];
+            const depts = [...new Set(projectsData.map(p => p.dept))];
+            const strategies = [...new Set(projectsData.map(p => p.strategy))];
+
+            batchSelect.innerHTML = '<option value="ALL">ทุกรอบแผนการดำเนินงาน</option>' +
+                batches.map(b => `<option value="${b}">${b}</option>`).join('');
+            deptSelect.innerHTML = '<option value="ALL">ทุกหน่วยงานรับผิดชอบ</option>' +
+                depts.map(d => `<option value="${d}">${d}</option>`).join('');
+            strategySelect.innerHTML = '<option value="ALL">ทุกยุทธศาสตร์การพัฒนา</option>' +
+                strategies.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        function updateDashboardStats() {
+            let total = projectsData.length, duePending = 0, reported = 0, inProgress = 0, upcoming = 0;
+            let totalBudget = 0, actualBudget = 0;
+
+            projectsData.forEach(p => {
+                totalBudget += Number(p.budget || 0);
+                const status = getTimelineStatus(p);
+                if (status === 'REPORTED') {
+                    reported++;
+                    actualBudget += Number(p.report?.actualBudget || 0);
+                } else if (status === 'DUE_PENDING') duePending++;
+                else if (status === 'IN_PROGRESS') inProgress++;
+                else upcoming++;
+            });
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statTotalBudget').textContent = formatMoney(totalBudget);
+            document.getElementById('statDuePending').textContent = duePending;
+            document.getElementById('statReported').textContent = reported;
+            document.getElementById('statActualBudget').textContent = formatMoney(actualBudget);
+            document.getElementById('statInProgress').textContent = inProgress;
+            document.getElementById('statUpcoming').textContent = upcoming;
+        }
+
+        function renderTable() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const batchFilter = document.getElementById('planBatchFilter').value;
+            const deptFilter = document.getElementById('deptFilter').value;
+            const strategyFilter = document.getElementById('strategyFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            const filtered = projectsData.filter(p => {
+                const status = getTimelineStatus(p);
+                const matchSearch = !searchTerm ||
+                    p.name.toLowerCase().includes(searchTerm) ||
+                    p.detail.toLowerCase().includes(searchTerm) ||
+                    p.dept.toLowerCase().includes(searchTerm) ||
+                    (p.planRound && p.planRound.toLowerCase().includes(searchTerm));
+                const matchBatch = batchFilter === 'ALL' || p.planRound === batchFilter;
+                const matchDept = deptFilter === 'ALL' || p.dept === deptFilter;
+                const matchStrategy = strategyFilter === 'ALL' || p.strategy === strategyFilter;
+                const matchStatus = statusFilter === 'ALL' || status === statusFilter;
+                return matchSearch && matchBatch && matchDept && matchStrategy && matchStatus;
+            });
+
+            document.getElementById('filteredCount').textContent = filtered.length;
+
+            const tbody = document.getElementById('projectTableBody');
+            const cardList = document.getElementById('projectCardList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                cardList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            // Mobile Cards
+            cardList.innerHTML = filtered.map((p, idx) => {
+                const status = getTimelineStatus(p);
+                const monthRangeStr = formatMonthRange(p.startMonth, p.endMonth);
+                const latestRev = (p.revisions && p.revisions.length > 0) ? p.revisions[p.revisions.length - 1] : null;
+                const isAddedRound = p.planRound && p.planRound.includes('เพิ่มเติม');
+
+                let badge = '', btn = '';
+                if (status === 'REPORTED') {
+                    badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#7CB342]/15 text-[#558B2F] border border-[#7CB342]/30">รายงานผลแล้ว</span>`;
+                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2 bg-[#7CB342] hover:bg-[#689F38] text-white text-xs font-bold rounded-lg transition cursor-pointer">ดูรายละเอียดรายงาน</button>`;
+                } else if (status === 'DUE_PENDING') {
+                    badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E64A19]/15 text-[#E64A19] border border-[#E64A19]/30">ครบกำหนดแล้ว</span>`;
+                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition cursor-pointer">ดูรายละเอียดโครงการ (รอรายงานผล)</button>`;
+                } else if (status === 'IN_PROGRESS') {
+                    badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F57C00]/15 text-[#E65100] border border-[#F57C00]/30">อยู่ระหว่างดำเนินการ</span>`;
+                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition cursor-pointer">ดูรายละเอียดโครงการ</button>`;
+                } else {
+                    badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FBC02D]/25 text-slate-800 border border-[#FBC02D]/60">ยังไม่ถึงกำหนด</span>`;
+                    btn = `<div class="text-center text-xs text-slate-400 py-1">รอเริ่มดำเนินการ (${FISCAL_MONTHS[p.startMonth]?.short})</div>`;
+                }
+
+                return `
+                    <div class="p-4 space-y-2.5 ${idx % 2 === 1 ? 'bg-sky-50/30' : 'bg-white'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <button type="button" onclick="openDetailModal(${p.id})" class="text-left font-bold text-slate-900 hover:text-[#0088CC] text-sm leading-snug">
+                                    ${idx + 1}. ${p.name}
+                                </button>
+                                <div class="flex flex-wrap gap-1 mt-1">
+                                    ${latestRev ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#F57C00]/15 text-[#E65100] border border-[#F57C00]/30">${latestRev.roundTitle}</span>` : ''}
+                                    ${isAddedRound ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#0088CC]/15 text-[#00527A] border border-[#0088CC]/30">${p.planRound}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="shrink-0">${badge}</div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                            <span>หน่วยงาน: <strong class="text-[#00527A]">${p.dept}</strong></span>
+                            <span>ห้วงเวลา: <strong>${monthRangeStr}</strong></span>
+                            <span>งบ: <strong>${formatMoney(p.budget)}</strong> บ.</span>
+                        </div>
+                        <div class="pt-1">${btn}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Desktop Table Rows
+            tbody.innerHTML = filtered.map((p, idx) => {
+                const status = getTimelineStatus(p);
+                const monthRangeStr = formatMonthRange(p.startMonth, p.endMonth);
+                const rowBgClass = idx % 2 === 1 ? 'bg-sky-50/40 hover:bg-sky-100/50' : 'bg-white hover:bg-slate-50';
+                const latestRev = (p.revisions && p.revisions.length > 0) ? p.revisions[p.revisions.length - 1] : null;
+                const isAddedRound = p.planRound && p.planRound.includes('เพิ่มเติม');
+
+                let statusBadge = '', actionArea = '';
+
+                if (status === 'REPORTED') {
+                    const execLabel = p.report.execStatus === 'COMPLETED' ? 'แล้วเสร็จ 100%' :
+                                      p.report.execStatus === 'ONGOING' ? 'อยู่ระหว่างดำเนินการ' : 'ไม่ได้ดำเนินการ';
+                    statusBadge = `
+                        <div class="inline-flex flex-col items-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#7CB342]/15 text-[#558B2F] border border-[#7CB342]/30">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> รายงานผลแล้ว
+                            </span>
+                            <span class="text-[11px] text-slate-600 font-medium mt-1">${execLabel}</span>
+                        </div>
+                    `;
+                    actionArea = `
+                        <button onclick="openDetailModal(${p.id})" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#7CB342] hover:bg-[#689F38] text-white shadow-2xs transition cursor-pointer">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            <span>ดูรายละเอียดรายงาน</span>
+                        </button>
+                    `;
+                } else if (status === 'DUE_PENDING') {
+                    statusBadge = `
+                        <div class="inline-flex flex-col items-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#E64A19]/15 text-[#E64A19] border border-[#E64A19]/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#E64A19]"></span> ครบกำหนดแล้ว
+                            </span>
+                            <span class="text-[11px] text-[#E64A19] font-medium mt-1">สิ้นสุด ${FISCAL_MONTHS[p.endMonth]?.short}</span>
+                        </div>
+                    `;
+                    actionArea = `
+                        <div class="text-center">
+                            <div class="text-[11px] text-slate-500 mb-1">รอหน่วยงานรายงานผล</div>
+                            <button onclick="openDetailModal(${p.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                                ดูข้อมูลโครงการ
+                            </button>
+                        </div>
+                    `;
+                } else if (status === 'IN_PROGRESS') {
+                    statusBadge = `
+                        <div class="inline-flex flex-col items-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F57C00]/15 text-[#E65100] border border-[#F57C00]/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#F57C00]"></span> อยู่ระหว่างดำเนินการ
+                            </span>
+                            <span class="text-[11px] text-slate-500 mt-1">สิ้นสุด ${FISCAL_MONTHS[p.endMonth]?.short}</span>
+                        </div>
+                    `;
+                    actionArea = `
+                        <div class="text-center">
+                            <div class="text-[11px] text-slate-500 mb-1">อยู่ระหว่างดำเนินการ</div>
+                            <button onclick="openDetailModal(${p.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                                ดูข้อมูลโครงการ
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    statusBadge = `
+                        <div class="inline-flex flex-col items-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FBC02D]/25 text-slate-800 border border-[#FBC02D]/60">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#F9A825]"></span> ยังไม่ถึงกำหนด
+                            </span>
+                            <span class="text-[11px] text-slate-500 mt-1">เริ่ม ${FISCAL_MONTHS[p.startMonth]?.short}</span>
+                        </div>
+                    `;
+                    actionArea = `<div class="text-center text-xs text-slate-400">รอเริ่มดำเนินการ</div>`;
+                }
+
+                return `
+                    <tr class="${rowBgClass} divide-x divide-slate-200 transition-colors">
+                        <td class="py-3.5 px-3 text-center font-bold text-slate-600 align-middle">${idx + 1}</td>
+                        <td class="py-3.5 px-4 align-middle">
+                            <button type="button" onclick="openDetailModal(${p.id})" class="text-left group focus:outline-none w-full cursor-pointer">
+                                <div class="font-semibold text-slate-900 group-hover:text-[#0088CC] group-hover:underline leading-snug transition flex items-start justify-between gap-2">
+                                    <span>${p.name}</span>
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0088CC] shrink-0 mt-1"></i>
+                                </div>
+                                ${(latestRev || isAddedRound) ? `
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                        ${latestRev ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#F57C00]/15 text-[#E65100] border border-[#F57C00]/30"><i data-lucide="file-diff" class="w-3 h-3"></i>${latestRev.roundTitle}</span>` : ''}
+                                        ${isAddedRound ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#0088CC]/15 text-[#00527A] border border-[#0088CC]/30"><i data-lucide="file-plus-2" class="w-3 h-3"></i>${p.planRound}</span>` : ''}
+                                    </div>
+                                ` : ''}
+                            </button>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-bold text-slate-800 align-middle whitespace-nowrap">${formatMoney(p.budget)}</td>
+                        <td class="py-3.5 px-4 text-center align-middle whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
+                                <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#0088CC]"></i>
+                                <span>${monthRangeStr}</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-center align-middle">
+                            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0088CC]/10 text-[#00527A] border border-[#0088CC]/25">
+                                ${p.dept}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center align-middle">${statusBadge}</td>
+                        <td class="py-3.5 px-4 align-middle">${actionArea}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openDetailModal(projectId) {
+            const p = projectsData.find(item => item.id === projectId);
+            if (!p) return;
+
+            const monthRangeStr = formatMonthRange(p.startMonth, p.endMonth);
+            const batchInfo = planBatchesRegistry[p.batchId] || {
+                id: p.batchId || 'BATCH_2570_MAIN',
+                title: p.planRound || 'แผนการดำเนินงานประจำปีงบประมาณ พ.ศ. 2570',
+                docFileName: null,
+                docDataUrl: null
+            };
+
+            let reportSectionHtml = '';
+            if (p.report) {
+                const execBadge = p.report.execStatus === 'COMPLETED'
+                    ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#7CB342]/20 text-[#558B2F]">ดำเนินการแล้วเสร็จ 100%</span>'
+                    : p.report.execStatus === 'ONGOING'
+                    ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F57C00]/20 text-[#E65100]">อยู่ระหว่างดำเนินการ</span>'
+                    : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E64A19]/20 text-[#E64A19]">ไม่ได้ดำเนินการ</span>';
+
+                const imgs = p.report.images || [];
+                const photosHtml = imgs.length > 0 ? `
+                    <div class="pt-2">
+                        <div class="text-xs font-bold text-slate-700 mb-2">รูปภาพประกอบการดำเนินงาน (${imgs.length} / 6 ภาพ)</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            ${imgs.map((img, i) => `
+                                <button type="button" onclick="openLightbox(${p.id}, ${i})" class="group relative rounded-xl overflow-hidden border border-slate-200 aspect-4/3 bg-slate-100 cursor-pointer">
+                                    <img src="${img.url}" alt="${img.caption || 'ภาพประกอบ'}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+                                    <div class="absolute inset-x-0 bottom-0 bg-black/65 text-white text-[10px] px-2 py-1 truncate">
+                                        ${img.caption || `ภาพที่ ${i + 1}`}
+                                    </div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : '';
+
+                const progressPct = p.report.progressPercent !== undefined ? p.report.progressPercent : (p.report.execStatus === 'COMPLETED' ? 100 : 0);
+
+                reportSectionHtml = `
+                    <div class="bg-lime-50/60 border border-[#7CB342]/40 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#7CB342]/30 pb-2">
+                            <div class="font-heading font-bold text-sm text-[#558B2F] flex items-center gap-1.5">
+                                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                                <span>รายงานความคืบหน้าโครงการ (PLAN05)</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0088CC] text-white">ความก้าวหน้า ${progressPct}%</span>
+                                ${execBadge}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <div class="text-slate-500">งบตามแผน</div>
+                                <div class="font-bold text-slate-800 text-sm mt-0.5">${formatMoney(p.budget)} บาท</div>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <div class="text-slate-500">งบประมาณที่อนุมัติ</div>
+                                <div class="font-bold text-[#0088CC] text-sm mt-0.5">${formatMoney(p.report.approvedBudget ?? p.budget)} บาท</div>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <div class="text-slate-500">งบประมาณที่เบิกจ่ายจริง</div>
+                                <div class="font-bold text-[#558B2F] text-sm mt-0.5">${formatMoney(p.report.actualBudget)} บาท</div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs space-y-2 bg-white p-3.5 rounded-xl border border-slate-200 leading-relaxed">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pb-2 border-b border-slate-100">
+                                <div><span class="font-bold text-slate-700">ผู้รายงาน:</span> ${p.report.reporterName || '-'}</div>
+                                <div><span class="font-bold text-slate-700">วันที่รายงาน:</span> ${p.report.reportedAt || '-'}</div>
+                                <div><span class="font-bold text-slate-700">ระยะเวลาดำเนินโครงการ:</span> ${p.report.actualStartDate || '-'} ถึง ${p.report.actualEndDate || '-'}</div>
+                                <div><span class="font-bold text-slate-700">พิกัดที่ตั้งโครงการ:</span> ${(p.report.lat || p.report.lng) ? `${p.report.lat || '-'}, ${p.report.lng || '-'}` : '-'}</div>
+                            </div>
+                            <div><span class="font-bold text-slate-700">หลักการและเหตุผล:</span> ${p.report.rationale || '-'}</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div><span class="font-bold text-slate-700">เป้าหมายเชิงผลผลิต:</span> ${p.report.outputGoal || '-'}</div>
+                                <div><span class="font-bold text-slate-700">เป้าหมายเชิงผลลัพธ์:</span> ${p.report.outcomeGoal || '-'}</div>
+                                <div><span class="font-bold text-slate-700">เป้าหมายเชิงปริมาณ:</span> ${p.report.quantitativeGoal || '-'} ${p.report.quantitativeGoalUnit || ''}</div>
+                                <div><span class="font-bold text-slate-700">ผลการดำเนินการเชิงปริมาณ:</span> ${p.report.quantitative || '-'} ${p.report.quantitativeUnit || ''}</div>
+                                <div><span class="font-bold text-slate-700">ผลที่คาดว่าจะเกิด:</span> ${p.report.expectedOutcome || '-'}</div>
+                                <div><span class="font-bold text-slate-700">ดัชนีชี้วัดความสำเร็จ:</span> ${p.report.kpi || '-'}</div>
+                            </div>
+                            <div><span class="font-bold text-slate-700">กลุ่มเป้าหมาย/ผู้ได้รับประโยชน์:</span> ${p.report.targetGroup || '-'}</div>
+                            ${p.report.nonDisbursementReason ? `<div><span class="font-bold text-[#E64A19]">สาเหตุที่ไม่สามารถเบิกจ่าย:</span> ${p.report.nonDisbursementReason}</div>` : ''}
+                            <div class="border-t border-slate-100 pt-2 space-y-1">
+                                <div><span class="font-bold text-slate-700">สรุปผลการดำเนินงาน:</span> ${p.report.qualitative || '-'}</div>
+                                <div><span class="font-bold text-slate-700">ปัญหาและอุปสรรค:</span> ${p.report.problems || '-'}</div>
+                                <div><span class="font-bold text-slate-700">ข้อเสนอแนะ:</span> ${p.report.suggestions || '-'}</div>
+                            </div>
+                        </div>
+                        ${photosHtml}
+                    </div>
+                `;
+            } else {
+                reportSectionHtml = `
+                    <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-4 text-center text-xs text-slate-500">
+                        ยังไม่มีการบันทึกรายงานผลการดำเนินงานสำหรับโครงการนี้
+                    </div>
+                `;
+            }
+
+            const revs = p.revisions || [];
+            const revisionHistoryHtml = revs.length > 0 ? `
+                <div class="bg-orange-50/80 border border-[#F57C00]/40 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-bold text-[#E65100] flex items-center gap-1.5">
+                        <i data-lucide="file-diff" class="w-4 h-4"></i>
+                        <span>ประวัติการแก้ไขแผนการดำเนินงาน (${revs.length} ครั้ง)</span>
+                    </div>
+                    <div class="space-y-2">
+                        ${revs.map(rev => `
+                            <div class="bg-white p-3 rounded-xl border border-orange-200 text-xs space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-800">
+                                    <span class="text-[#E65100]">${rev.roundTitle}</span>
+                                    <span class="text-slate-500 font-normal">อ้างอิง: ${rev.refDoc || '-'} (${rev.date})</span>
+                                </div>
+                                <div class="text-slate-600">
+                                    ช่องที่แก้ไข: <strong>${rev.changedFields.map(f => FIELD_LABELS[f] || f).join(', ')}</strong>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            document.getElementById('detailModalContent').innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0088CC] text-white">${batchInfo.title}</span>
+                            ${revs.length > 0 ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F57C00] text-white">แก้ไขล่าสุด: ${revs[revs.length - 1].roundTitle}</span>` : ''}
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-[#00527A]">${p.dept}</span>
+                            ${p.planNo && p.planNo !== '-' ? `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">ที่ (ตามแผนงาน): ${p.planNo}</span>` : ''}
+                        </div>
+                        <h3 class="font-heading text-lg sm:text-xl font-bold text-slate-900 leading-snug">${p.name}</h3>
+                    </div>
+
+                    <div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="bg-[#E64A19] text-white p-2 rounded-xl shrink-0">
+                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-[#00527A]">เอกสารอ้างอิง: ${batchInfo.title}</div>
+                                <div class="text-[11px] text-slate-600 mt-0.5">
+                                    ไฟล์ประกาศ (PDF): <span class="font-semibold text-slate-800">${batchInfo.docFileName || 'ยังไม่ได้อัปโหลดไฟล์ PDF ประกาศใช้'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            ${batchInfo.docDataUrl ? `
+                                <button type="button" onclick="downloadSingleBatchDocument('${batchInfo.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#E64A19] hover:bg-[#D84315] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+                                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                                    <span>ดาวน์โหลดแผนฯ (PDF)</span>
+                                </button>
+                            ` : `<span class="px-3 py-2 bg-slate-200 text-slate-500 text-xs font-semibold rounded-xl">รออัปโหลดไฟล์ PDF</span>`}
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden text-sm">
+                        <div class="divide-y divide-slate-200">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3 gap-1">
+                                <div class="font-semibold text-slate-600 text-xs">ประเด็นการพัฒนา</div>
+                                <div class="sm:col-span-2 text-slate-800 text-xs sm:text-sm">${p.strategy || '-'}</div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3 gap-1 bg-white">
+                                <div class="font-semibold text-slate-600 text-xs">กลยุทธ์/แนวทางการพัฒนา</div>
+                                <div class="sm:col-span-2 text-slate-800 text-xs sm:text-sm">${p.subStrategy || '-'}</div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3 gap-1">
+                                <div class="font-semibold text-slate-600 text-xs">แผนงาน / ประเภทงบประมาณ</div>
+                                <div class="sm:col-span-2 text-slate-800 text-xs sm:text-sm">${p.plan || '-'} • ${p.budgetType || '-'}</div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3 gap-1 bg-white">
+                                <div class="font-semibold text-slate-600 text-xs">รายละเอียดของกิจกรรม</div>
+                                <div class="sm:col-span-2 text-slate-800 text-xs sm:text-sm leading-relaxed">${p.detail || '-'}</div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3 gap-1">
+                                <div class="font-semibold text-slate-600 text-xs">สถานที่ดำเนินการ</div>
+                                <div class="sm:col-span-2 text-slate-800 text-xs sm:text-sm">${p.location || '-'}</div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3 gap-1 bg-white">
+                                <div class="font-semibold text-slate-600 text-xs">งบประมาณ (บาท)</div>
+                                <div class="sm:col-span-2 font-bold text-[#0088CC] text-base">${formatMoney(p.budget)} บาท</div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3 gap-1">
+                                <div class="font-semibold text-slate-600 text-xs">ห้วงเวลาดำเนินการ</div>
+                                <div class="sm:col-span-2 text-slate-800 text-xs sm:text-sm">
+                                    เริ่มต้น: <strong>${p.startText || FISCAL_MONTHS[p.startMonth]?.short}</strong> | 
+                                    สิ้นสุด: <strong>${p.endText || FISCAL_MONTHS[p.endMonth]?.short}</strong> 
+                                    <span class="text-slate-500">(${monthRangeStr} / ระยะเวลา ${p.durationText || '-'})</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${revisionHistoryHtml}
+                    ${reportSectionHtml}
+                </div>
+            `;
+
+            document.getElementById('detailModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        function openDocumentsArchiveModal() {
+            const container = document.getElementById('documentsArchiveList');
+            const mainBatch = planBatchesRegistry['BATCH_2570_MAIN'];
+            const hasMainPdf = Boolean(mainBatch && mainBatch.docDataUrl);
+            const mainFileName = (mainBatch && mainBatch.docFileName) || 'ยังไม่ได้อัปโหลดไฟล์ PDF ประกาศใช้';
+
+            let html = `
+                <div class="border-2 border-slate-300 rounded-2xl p-4 bg-slate-50 space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#00527A] text-white">แผนฉบับหลัก</span>
+                                <span class="text-xs text-slate-500">ประจำปีงบประมาณ พ.ศ. 2570</span>
+                            </div>
+                            <div class="text-sm font-bold text-slate-900 mt-1">${mainBatch ? mainBatch.title : 'แผนการดำเนินงานประจำปีงบประมาณ พ.ศ. 2570'}</div>
+                            <div class="text-xs text-slate-600 mt-0.5">
+                                ไฟล์เอกสาร (PDF): <strong class="${hasMainPdf ? 'text-[#E64A19]' : 'text-amber-600'}">${mainFileName}</strong>
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            ${hasMainPdf ? `
+                                <button type="button" onclick="downloadSingleBatchDocument('BATCH_2570_MAIN')"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#E64A19] hover:bg-[#D84315] text-white text-xs font-bold rounded-xl shadow-2xs cursor-pointer">
+                                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                                    <span>ดาวน์โหลด PDF</span>
+                                </button>
+                            ` : `<span class="px-3 py-2 bg-slate-200 text-slate-500 text-xs font-semibold rounded-xl">รออัปโหลดไฟล์ PDF</span>`}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            html += `<div class="pt-2 text-xs font-bold text-slate-700 uppercase tracking-wider">ประกาศแก้ไขแผน และ เพิ่มเติมแผนดำเนินงาน (${planChangeLogs.length} ครั้ง)</div>`;
+
+            if (planChangeLogs.length === 0) {
+                html += `
+                    <div class="text-center py-8 bg-slate-50/60 rounded-2xl border border-dashed border-slate-300 text-slate-500 text-xs">
+                        ยังไม่มีประกาศแก้ไขแผนหรือเพิ่มเติมแผนดำเนินงานในระบบ
+                    </div>
+                `;
+            } else {
+                html += planChangeLogs.slice().reverse().map(log => {
+                    const isRev = log.type === 'REVISION';
+                    const badgeClass = isRev ? 'bg-[#F57C00] text-white' : 'bg-[#0088CC] text-white';
+                    const typeLabel = isRev ? 'แก้ไขแผนดำเนินงาน' : 'เพิ่มเติมแผนดำเนินงาน';
+                    const hasFile = Boolean(log.attachmentDataUrl);
+
+                    return `
+                        <div class="border border-slate-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white shadow-2xs">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeClass}">${log.title}</span>
+                                    <span class="text-xs font-semibold text-slate-700">${typeLabel} (${log.entries.length} โครงการ)</span>
+                                    <span class="text-xs text-slate-400">• ประกาศเมื่อ ${log.date}</span>
+                                </div>
+                                <div class="text-xs text-slate-500">อ้างอิงประกาศ: <span class="text-slate-700 font-medium">${log.refDoc || '-'}</span></div>
+                                <div class="text-xs">
+                                    ไฟล์ประกาศแนบ (PDF): 
+                                    ${hasFile
+                                        ? `<span class="font-bold text-[#E64A19]">📄 ${log.attachmentName}</span>`
+                                        : `<span class="font-semibold text-amber-600">⚠️ ยังไม่ได้อัปโหลดไฟล์ PDF ประกาศ</span>`
+                                    }
+                                </div>
+                            </div>
+                            <div class="shrink-0">
+                                ${hasFile ? `
+                                    <button type="button" onclick="downloadChangeLogAttachment('${log.id}')"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#E64A19] hover:bg-[#D84315] text-white text-xs font-bold rounded-xl cursor-pointer">
+                                        <i data-lucide="file-down" class="w-4 h-4"></i>
+                                        <span>ดาวน์โหลด PDF</span>
+                                    </button>
+                                ` : `<span class="px-3 py-2 bg-slate-100 text-slate-400 text-xs font-semibold rounded-xl">รอไฟล์ PDF</span>`}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            container.innerHTML = html;
+            document.getElementById('documentsArchiveModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDocumentsArchiveModal() {
+            document.getElementById('documentsArchiveModal').classList.add('hidden');
+        }
+
+        function downloadSingleBatchDocument(batchId) {
+            const batch = planBatchesRegistry[batchId];
+            if (!batch || !batch.docDataUrl) {
+                showToast('ยังไม่ได้อัปโหลดไฟล์ PDF ของรอบนี้');
+                return;
+            }
+            const fileUrl = batch.docDataUrl;
+            const fileName = batch.docFileName || 'แผนการดำเนินงาน_2570.pdf';
+            if (fileUrl.startsWith('http')) {
+                window.open(fileUrl, '_blank');
+            } else {
+                const a = document.createElement('a');
+                a.href = fileUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+            showToast(`กำลังเปิดไฟล์ PDF: ${fileName}`);
+        }
+
+        function downloadChangeLogAttachment(logId) {
+            const log = planChangeLogs.find(l => l.id === logId);
+            if (!log || !log.attachmentDataUrl) {
+                showToast('รอบนี้ยังไม่ได้อัปโหลดไฟล์ PDF ประกาศแนบ');
+                return;
+            }
+            if (log.attachmentDataUrl.startsWith('http')) {
+                window.open(log.attachmentDataUrl, '_blank');
+            } else {
+                const a = document.createElement('a');
+                a.href = log.attachmentDataUrl;
+                a.download = log.attachmentName || `${log.title}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+            showToast(`กำลังเปิดไฟล์ PDF: ${log.attachmentName}`);
+        }
+
+        function openLightbox(projectId, imgIdx) {
+            const p = projectsData.find(item => item.id === projectId);
+            if (!p || !p.report || !p.report.images || !p.report.images.length) return;
+            const imgs = p.report.images;
+            const img = imgs[imgIdx];
+            document.getElementById('lightboxProjectTitle').textContent = p.name;
+            document.getElementById('lightboxImg').src = img.url;
+            document.getElementById('lightboxCaption').textContent = img.caption || `ภาพประกอบที่ ${imgIdx + 1}`;
+            document.getElementById('lightboxIndex').textContent = `${imgIdx + 1} / ${imgs.length}`;
+            document.getElementById('lightboxModal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxModal').classList.add('hidden');
+        }
+
+        function filterByStatus(status) {
+            document.getElementById('statusFilter').value = status;
+            renderTable();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('planBatchFilter').value = 'ALL';
+            document.getElementById('deptFilter').value = 'ALL';
+            document.getElementById('strategyFilter').value = 'ALL';
+            document.getElementById('statusFilter').value = 'ALL';
+            renderTable();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', renderTable);
+        document.getElementById('planBatchFilter').addEventListener('change', renderTable);
+        document.getElementById('deptFilter').addEventListener('change', renderTable);
+        document.getElementById('strategyFilter').addEventListener('change', renderTable);
+        document.getElementById('statusFilter').addEventListener('change', renderTable);
+
+        window.onload = async function () {
+            const initialLabel = currentSimMonth >= 12 ? 'หลังสิ้นปีงบประมาณ 2570' : FISCAL_MONTHS[currentSimMonth].full;
+            document.getElementById('currentSimLabel').textContent = initialLabel;
+            lucide.createIcons();
+            await loadPublicDataFromGAS();
+        };
+    </script>
+</body>
+</html>
