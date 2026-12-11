@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>แผนการดำเนินงานและผลการดำเนินงาน - อบต.แม่ลอย</title>
-    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2344/2344657.png">
+    <link rel="icon" type="image/png" href="https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Sarabun -->
@@ -43,8 +43,9 @@
             <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                     <div class="flex items-center gap-2.5 sm:gap-3">
-                        <div class="bg-[#FBC02D] text-[#004466] p-2 rounded-xl shadow-md shrink-0 ring-2 ring-white/30">
-                            <i data-lucide="clipboard-check" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]"></i>
+                        <div class="bg-white p-1.5 rounded-xl shadow-md shrink-0 ring-2 ring-[#FBC02D]/80 flex items-center justify-center">
+                            <img src="https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png"
+                                 alt="ไอคอนระบบ" class="w-7 h-7 sm:w-8 sm:h-8 object-contain">
                         </div>
                         <div class="min-w-0">
                             <h1 class="font-heading text-base sm:text-xl font-bold tracking-tight text-white leading-tight">
@@ -484,7 +485,7 @@
             }
             emptyState.classList.add('hidden');
 
-            // Mobile Cards
+            // Mobile Cards (ปุ่มสีเด่นชัดขึ้น)
             cardList.innerHTML = filtered.map((p, idx) => {
                 const status = getTimelineStatus(p);
                 const monthRangeStr = formatMonthRange(p.startMonth, p.endMonth);
@@ -494,20 +495,20 @@
                 let badge = '', btn = '';
                 if (status === 'REPORTED') {
                     badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#7CB342]/15 text-[#558B2F] border border-[#7CB342]/30">รายงานผลแล้ว</span>`;
-                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2 bg-[#7CB342] hover:bg-[#689F38] text-white text-xs font-bold rounded-lg transition cursor-pointer">ดูรายละเอียดรายงาน</button>`;
+                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2.5 bg-[#7CB342] hover:bg-[#689F38] active:bg-[#558B2F] text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"><i data-lucide="file-check-2" class="w-4 h-4"></i><span>ดูรายละเอียดรายงานผล</span></button>`;
                 } else if (status === 'DUE_PENDING') {
                     badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E64A19]/15 text-[#E64A19] border border-[#E64A19]/30">ครบกำหนดแล้ว</span>`;
-                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition cursor-pointer">ดูรายละเอียดโครงการ (รอรายงานผล)</button>`;
+                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2.5 bg-[#0088CC] hover:bg-[#006BA1] active:bg-[#00527A] text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"><i data-lucide="eye" class="w-4 h-4"></i><span>ดูรายละเอียดโครงการ (รอรายงานผล)</span></button>`;
                 } else if (status === 'IN_PROGRESS') {
                     badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F57C00]/15 text-[#E65100] border border-[#F57C00]/30">อยู่ระหว่างดำเนินการ</span>`;
-                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition cursor-pointer">ดูรายละเอียดโครงการ</button>`;
+                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2.5 bg-[#0088CC] hover:bg-[#006BA1] active:bg-[#00527A] text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"><i data-lucide="eye" class="w-4 h-4"></i><span>ดูรายละเอียดโครงการ</span></button>`;
                 } else {
                     badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FBC02D]/25 text-slate-800 border border-[#FBC02D]/60">ยังไม่ถึงกำหนด</span>`;
-                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition cursor-pointer">ดูรายละเอียดโครงการ (เริ่ม ${FISCAL_MONTHS[p.startMonth]?.short})</button>`;
+                    btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2.5 bg-[#0088CC] hover:bg-[#006BA1] active:bg-[#00527A] text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"><i data-lucide="eye" class="w-4 h-4"></i><span>ดูรายละเอียดโครงการ (เริ่ม ${FISCAL_MONTHS[p.startMonth]?.short})</span></button>`;
                 }
 
                 return `
-                    <div class="p-3.5 space-y-2 ${idx % 2 === 1 ? 'bg-sky-50/30' : 'bg-white'}">
+                    <div class="p-3.5 space-y-2.5 ${idx % 2 === 1 ? 'bg-sky-50/30' : 'bg-white'}">
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <button type="button" onclick="openDetailModal(${p.id})" class="text-left font-bold text-slate-900 hover:text-[#0088CC] text-sm leading-snug">
@@ -569,7 +570,7 @@
                     actionArea = `
                         <div class="text-center">
                             <div class="text-[11px] text-slate-500 mb-1">รอหน่วยงานรายงานผล</div>
-                            <button onclick="openDetailModal(${p.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                            <button onclick="openDetailModal(${p.id})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0088CC] hover:bg-[#006BA1] text-white shadow-2xs transition cursor-pointer">
                                 ดูข้อมูลโครงการ
                             </button>
                         </div>
@@ -586,7 +587,7 @@
                     actionArea = `
                         <div class="text-center">
                             <div class="text-[11px] text-slate-500 mb-1">อยู่ระหว่างดำเนินการ</div>
-                            <button onclick="openDetailModal(${p.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                            <button onclick="openDetailModal(${p.id})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0088CC] hover:bg-[#006BA1] text-white shadow-2xs transition cursor-pointer">
                                 ดูข้อมูลโครงการ
                             </button>
                         </div>
@@ -602,7 +603,7 @@
                     `;
                     actionArea = `
                         <div class="text-center">
-                            <button onclick="openDetailModal(${p.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                            <button onclick="openDetailModal(${p.id})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0088CC] hover:bg-[#006BA1] text-white shadow-2xs transition cursor-pointer">
                                 ดูข้อมูลโครงการ
                             </button>
                         </div>
