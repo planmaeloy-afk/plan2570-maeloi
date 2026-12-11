@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>แผนการดำเนินงานและผลการดำเนินงาน - อบต.แม่ลอย</title>
-    <link rel="icon" type="image/png" href="https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2344/2344657.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Sarabun -->
@@ -73,7 +73,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 space-y-3.5 sm:space-y-4">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5 space-y-3 sm:space-y-4">
 
         <!-- KPI Summary Cards (4 กล่องขนาดกะทัดรัด) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
@@ -150,6 +150,17 @@
             </button>
         </div>
 
+        <!-- Single Search Bar (ช่องค้นหาเพียงช่องเดียว รองรับมือถือ) -->
+        <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="searchInput" placeholder="พิมพ์คำค้นหาชื่อโครงการ, หมู่บ้าน, หน่วยงาน..."
+                class="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:border-[#0088CC] transition">
+            <button type="button" id="clearSearchBtn" onclick="clearSearchInput()" title="ล้างคำค้นหา"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
         <!-- Projects Table / Card List -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
             <div class="px-4 sm:px-5 py-3 bg-gradient-to-r from-slate-50 to-sky-50/60 border-b border-slate-300 flex items-center justify-between gap-2">
@@ -188,9 +199,9 @@
             <!-- Empty State -->
             <div id="emptyState" class="hidden py-10 px-4 text-center">
                 <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-slate-100 text-slate-400 mb-2.5">
-                    <i data-lucide="folder-open" class="w-5 h-5"></i>
+                    <i data-lucide="search-x" class="w-5 h-5"></i>
                 </div>
-                <h3 class="font-heading font-semibold text-sm text-slate-700">ไม่มีรายการในสถานะที่เลือก</h3>
+                <h3 class="font-heading font-semibold text-sm text-slate-700">ไม่พบโครงการที่ค้นหา</h3>
                 <button onclick="resetFilters()" class="mt-3 px-4 py-1.5 bg-[#0088CC] text-white text-xs font-medium rounded-lg hover:bg-[#006BA1] transition cursor-pointer">
                     แสดงโครงการทั้งหมด
                 </button>
@@ -432,16 +443,32 @@
         }
 
         function renderTable() {
+            const searchInput = document.getElementById('searchInput');
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (clearBtn) {
+                if (searchTerm.length > 0) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+
             const filtered = projectsData.filter(p => {
                 const status = getTimelineStatus(p);
-                return activeStatusFilter === 'ALL' || status === activeStatusFilter;
+                const matchStatus = activeStatusFilter === 'ALL' || status === activeStatusFilter;
+                const matchSearch = !searchTerm ||
+                    (p.name && p.name.toLowerCase().includes(searchTerm)) ||
+                    (p.detail && p.detail.toLowerCase().includes(searchTerm)) ||
+                    (p.location && p.location.toLowerCase().includes(searchTerm)) ||
+                    (p.dept && p.dept.toLowerCase().includes(searchTerm)) ||
+                    String(p.budget || '').includes(searchTerm) ||
+                    (p.planRound && p.planRound.toLowerCase().includes(searchTerm));
+                return matchStatus && matchSearch;
             });
 
             document.getElementById('filteredCount').textContent = filtered.length;
 
             const resetBtn = document.getElementById('btnResetFilter');
             if (resetBtn) {
-                if (activeStatusFilter !== 'ALL') resetBtn.classList.remove('hidden');
+                if (activeStatusFilter !== 'ALL' || searchTerm.length > 0) resetBtn.classList.remove('hidden');
                 else resetBtn.classList.add('hidden');
             }
 
@@ -978,8 +1005,16 @@
             renderTable();
         }
 
+        function clearSearchInput() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = '';
+            renderTable();
+        }
+
         function resetFilters() {
             activeStatusFilter = 'ALL';
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = '';
             renderTable();
         }
 
@@ -991,6 +1026,8 @@
                 toast.classList.add('translate-y-24', 'opacity-0');
             }, 3500);
         }
+
+        document.getElementById('searchInput').addEventListener('input', renderTable);
 
         window.onload = async function () {
             lucide.createIcons();
