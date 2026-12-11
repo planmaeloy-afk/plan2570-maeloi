@@ -485,7 +485,7 @@
             }
             emptyState.classList.add('hidden');
 
-            // Mobile Cards (ปุ่มสีเด่นชัดขึ้น)
+            // Mobile Cards (อยู่ระหว่างดำเนินการ = โทนฟ้า, ครบกำหนดแล้ว = โทนแดง, รายงานผลแล้ว = โทนเขียว)
             cardList.innerHTML = filtered.map((p, idx) => {
                 const status = getTimelineStatus(p);
                 const monthRangeStr = formatMonthRange(p.startMonth, p.endMonth);
@@ -494,16 +494,16 @@
 
                 let badge = '', btn = '';
                 if (status === 'REPORTED') {
-                    badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#7CB342]/15 text-[#558B2F] border border-[#7CB342]/30">รายงานผลแล้ว</span>`;
+                    badge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#7CB342]/15 text-[#558B2F] border border-[#7CB342]/35">รายงานผลแล้ว</span>`;
                     btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2.5 bg-[#7CB342] hover:bg-[#689F38] active:bg-[#558B2F] text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"><i data-lucide="file-check-2" class="w-4 h-4"></i><span>ดูรายละเอียดรายงานผล</span></button>`;
                 } else if (status === 'DUE_PENDING') {
-                    badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E64A19]/15 text-[#E64A19] border border-[#E64A19]/30">ครบกำหนดแล้ว</span>`;
+                    badge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-300">ครบกำหนดแล้ว</span>`;
                     btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2.5 bg-[#0088CC] hover:bg-[#006BA1] active:bg-[#00527A] text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"><i data-lucide="eye" class="w-4 h-4"></i><span>ดูรายละเอียดโครงการ (รอรายงานผล)</span></button>`;
                 } else if (status === 'IN_PROGRESS') {
-                    badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F57C00]/15 text-[#E65100] border border-[#F57C00]/30">อยู่ระหว่างดำเนินการ</span>`;
+                    badge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-[#00527A] border border-sky-300">อยู่ระหว่างดำเนินการ</span>`;
                     btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2.5 bg-[#0088CC] hover:bg-[#006BA1] active:bg-[#00527A] text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"><i data-lucide="eye" class="w-4 h-4"></i><span>ดูรายละเอียดโครงการ</span></button>`;
                 } else {
-                    badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FBC02D]/25 text-slate-800 border border-[#FBC02D]/60">ยังไม่ถึงกำหนด</span>`;
+                    badge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FBC02D]/25 text-slate-800 border border-[#FBC02D]/60">ยังไม่ถึงกำหนด</span>`;
                     btn = `<button onclick="openDetailModal(${p.id})" class="w-full py-2.5 bg-[#0088CC] hover:bg-[#006BA1] active:bg-[#00527A] text-white text-xs font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"><i data-lucide="eye" class="w-4 h-4"></i><span>ดูรายละเอียดโครงการ (เริ่ม ${FISCAL_MONTHS[p.startMonth]?.short})</span></button>`;
                 }
 
@@ -531,7 +531,7 @@
                 `;
             }).join('');
 
-            // Desktop Table Rows
+            // Desktop Table Rows (อยู่ระหว่างดำเนินการ = โทนฟ้า, ครบกำหนดแล้ว = โทนแดง, รายงานผลแล้ว = โทนเขียว)
             tbody.innerHTML = filtered.map((p, idx) => {
                 const status = getTimelineStatus(p);
                 const monthRangeStr = formatMonthRange(p.startMonth, p.endMonth);
@@ -546,7 +546,7 @@
                                       p.report.execStatus === 'ONGOING' ? 'อยู่ระหว่างดำเนินการ' : 'ไม่ได้ดำเนินการ';
                     statusBadge = `
                         <div class="inline-flex flex-col items-center">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#7CB342]/15 text-[#558B2F] border border-[#7CB342]/30">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#7CB342]/15 text-[#558B2F] border border-[#7CB342]/35">
                                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> รายงานผลแล้ว
                             </span>
                             <span class="text-[11px] text-slate-600 font-medium mt-1">${execLabel}</span>
@@ -561,10 +561,10 @@
                 } else if (status === 'DUE_PENDING') {
                     statusBadge = `
                         <div class="inline-flex flex-col items-center">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#E64A19]/15 text-[#E64A19] border border-[#E64A19]/30">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#E64A19]"></span> ครบกำหนดแล้ว
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span> ครบกำหนดแล้ว
                             </span>
-                            <span class="text-[11px] text-[#E64A19] font-medium mt-1">สิ้นสุด ${FISCAL_MONTHS[p.endMonth]?.short}</span>
+                            <span class="text-[11px] text-red-700 font-medium mt-1">สิ้นสุด ${FISCAL_MONTHS[p.endMonth]?.short}</span>
                         </div>
                     `;
                     actionArea = `
@@ -578,10 +578,10 @@
                 } else if (status === 'IN_PROGRESS') {
                     statusBadge = `
                         <div class="inline-flex flex-col items-center">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F57C00]/15 text-[#E65100] border border-[#F57C00]/30">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#F57C00]"></span> อยู่ระหว่างดำเนินการ
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-[#00527A] border border-sky-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#0088CC]"></span> อยู่ระหว่างดำเนินการ
                             </span>
-                            <span class="text-[11px] text-slate-500 mt-1">สิ้นสุด ${FISCAL_MONTHS[p.endMonth]?.short}</span>
+                            <span class="text-[11px] text-[#00527A] mt-1">สิ้นสุด ${FISCAL_MONTHS[p.endMonth]?.short}</span>
                         </div>
                     `;
                     actionArea = `
@@ -665,8 +665,8 @@
                 const execBadge = p.report.execStatus === 'COMPLETED'
                     ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#7CB342]/20 text-[#558B2F]">ดำเนินการแล้วเสร็จ 100%</span>'
                     : p.report.execStatus === 'ONGOING'
-                    ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F57C00]/20 text-[#E65100]">อยู่ระหว่างดำเนินการ</span>'
-                    : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E64A19]/20 text-[#E64A19]">ไม่ได้ดำเนินการ</span>';
+                    ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-[#00527A]">อยู่ระหว่างดำเนินการ</span>'
+                    : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">ไม่ได้ดำเนินการ</span>';
 
                 const imgs = p.report.images || [];
                 const photosHtml = imgs.length > 0 ? `
@@ -732,7 +732,7 @@
                                 <div><span class="font-bold text-slate-700">ดัชนีชี้วัดความสำเร็จ:</span> ${p.report.kpi || '-'}</div>
                             </div>
                             <div><span class="font-bold text-slate-700">กลุ่มเป้าหมาย/ผู้ได้รับประโยชน์:</span> ${p.report.targetGroup || '-'}</div>
-                            ${p.report.nonDisbursementReason ? `<div><span class="font-bold text-[#E64A19]">สาเหตุที่ไม่สามารถเบิกจ่าย:</span> ${p.report.nonDisbursementReason}</div>` : ''}
+                            ${p.report.nonDisbursementReason ? `<div><span class="font-bold text-red-700">สาเหตุที่ไม่สามารถเบิกจ่าย:</span> ${p.report.nonDisbursementReason}</div>` : ''}
                             <div class="border-t border-slate-100 pt-2 space-y-1">
                                 <div><span class="font-bold text-slate-700">สรุปผลการดำเนินงาน:</span> ${p.report.qualitative || '-'}</div>
                                 <div><span class="font-bold text-slate-700">ปัญหาและอุปสรรค:</span> ${p.report.problems || '-'}</div>
