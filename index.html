@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ติดตามและประเมินผลแผนการดำเนินงาน ประจำปีงบประมาณ พ.ศ. 2570 - อบต.แม่ลอย</title>
-    <link rel="icon" type="image/png" href="[https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png](https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png)">
+    <link rel="icon" type="image/png" href="https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png">
     <!-- Tailwind CSS -->
-    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Sarabun -->
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap)" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
-    <script src="[https://unpkg.com/lucide@latest](https://unpkg.com/lucide@latest)"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
             font-family: 'Sarabun', sans-serif;
@@ -44,7 +44,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div class="flex items-center gap-3.5">
                         <div class="bg-white p-1.5 rounded-xl shadow-md shrink-0 ring-2 ring-[#FBC02D]/80 flex items-center justify-center">
-                            <img src="[https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png](https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png)"
+                            <img src="https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png"
                                  alt="ไอคอนระบบ" class="w-9 h-9 object-contain">
                         </div>
                         <div>
@@ -305,7 +305,7 @@
         </div>
     </footer>
 
-    <!-- Modal: แบบประเมินผลโครงการสำหรับประชาชน (เลือกระดับ 5 ดาว ไม่มีช่องบังคับชื่อผู้ประเมิน) -->
+    <!-- Modal: แบบประเมินผลโครงการสำหรับประชาชน -->
     <div id="publicEvalModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div onclick="closePublicEvalModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
@@ -343,10 +343,8 @@
                         <span>⭐⭐⭐⭐⭐ มากที่สุด | ⭐⭐⭐⭐ มาก | ⭐⭐⭐ ปานกลาง | ⭐⭐ น้อย | ⭐ น้อยที่สุด</span>
                     </div>
 
-                    <!-- รายการทั้ง 5 ด้าน แสดงปุ่มกดเลือก 5 ระดับพร้อมดาว -->
                     <div id="pubEvalCriteriaContainer" class="space-y-3"></div>
 
-                    <!-- กล่องสรุปคะแนนรวม -->
                     <div class="bg-lime-50 border-2 border-[#7CB342] rounded-xl p-4 flex items-center justify-between">
                         <div>
                             <div class="text-xs font-bold text-slate-600">คะแนนประเมินรวมของคุณ</div>
@@ -358,7 +356,6 @@
                         </div>
                     </div>
 
-                    <!-- ข้อเสนอแนะเพิ่มเติม (ไม่บังคับกรอก และไม่มีช่องชื่อผู้ประเมิน) -->
                     <div class="text-xs">
                         <label class="block font-bold text-slate-700 mb-1">ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)</label>
                         <textarea id="pubEvalNoteInput" rows="2" placeholder="พิมพ์ข้อเสนอแนะหรือความคิดเห็นเพิ่มเติมต่อโครงการนี้ (ถ้ามี)"
@@ -474,7 +471,7 @@
     </div>
 
     <script>
-        const GAS_WEB_APP_URL = "[https://script.google.com/macros/s/AKfycbzT9cH52r7L8J-vJ4dV_wC_8B9dY1m6kI8zT4N5lG8cP-p2wV0U4k-d0G1m9/exec](https://script.google.com/macros/s/AKfycbzT9cH52r7L8J-vJ4dV_wC_8B9dY1m6kI8zT4N5lG8cP-p2wV0U4k-d0G1m9/exec)";
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzT9cH52r7L8J-vJ4dV_wC_8B9dY1m6kI8zT4N5lG8cP-p2wV0U4k-d0G1m9/exec";
 
         const FISCAL_MONTHS = [
             { index: 0, short: 'ต.ค. 69', full: 'ตุลาคม 2569' },
@@ -597,11 +594,13 @@
                     renderTable();
                     renderPublicEvaluationList();
                     if (showToastMsg) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว');
+                } else {
+                    document.getElementById('lastUpdatedLabel').textContent = 'ไม่สามารถโหลดข้อมูลได้';
                 }
             } catch (err) {
                 console.error(err);
                 document.getElementById('lastUpdatedLabel').textContent = 'ไม่สามารถเชื่อมต่อข้อมูลได้';
-                showToast('ไม่สามารถดึงข้อมูลล่าสุดได้ กรุณาลองใหม่อีกครั้ง');
+                showToast('ไม่สามารถดึงข้อมูลล่าสุดได้ กรุณาตรวจสอบลิงก์ Web App');
             } finally {
                 setLoading(false);
             }
@@ -792,9 +791,6 @@
             lucide.createIcons();
         }
 
-        // =========================================================================
-        // ระบบประเมินผลสำหรับประชาชน (เลือกระดับ 5 ดาว ไม่มีช่องชื่อผู้ประเมิน)
-        // =========================================================================
         function renderPublicEvaluationList() {
             const term = (document.getElementById('pubEvalSearchInput')?.value || '').toLowerCase().trim();
             const dept = document.getElementById('pubEvalDeptFilter')?.value || 'ALL';
