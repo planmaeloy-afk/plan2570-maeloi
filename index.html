@@ -305,7 +305,7 @@
         </div>
     </footer>
 
-    <!-- Modal: แบบประเมินผลโครงการสำหรับประชาชน -->
+    <!-- Modal: แบบประเมินผลโครงการสำหรับประชาชน (เลือกระดับ 5 ดาว ไม่มีช่องบังคับชื่อผู้ประเมิน) -->
     <div id="publicEvalModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div onclick="closePublicEvalModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
@@ -471,7 +471,8 @@
     </div>
 
     <script>
-        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzT9cH52r7L8J-vJ4dV_wC_8B9dY1m6kI8zT4N5lG8cP-p2wV0U4k-d0G1m9/exec";
+        // ใส่ลิงก์ Web App (/exec) ของ Google Apps Script ที่ใช้งานจริงของคุณตรงนี้
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzgpatmVkmii8uQ-OAknrfi-HwRt8mYOxRI_Y-I5S8lVxleeiurInYt3VRU1l4avGg/exec";
 
         const FISCAL_MONTHS = [
             { index: 0, short: 'ต.ค. 69', full: 'ตุลาคม 2569' },
@@ -594,13 +595,11 @@
                     renderTable();
                     renderPublicEvaluationList();
                     if (showToastMsg) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว');
-                } else {
-                    document.getElementById('lastUpdatedLabel').textContent = 'ไม่สามารถโหลดข้อมูลได้';
                 }
             } catch (err) {
                 console.error(err);
                 document.getElementById('lastUpdatedLabel').textContent = 'ไม่สามารถเชื่อมต่อข้อมูลได้';
-                showToast('ไม่สามารถดึงข้อมูลล่าสุดได้ กรุณาตรวจสอบลิงก์ Web App');
+                showToast('ไม่สามารถดึงข้อมูลล่าสุดได้ กรุณาลองใหม่อีกครั้ง');
             } finally {
                 setLoading(false);
             }
