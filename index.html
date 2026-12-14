@@ -343,8 +343,10 @@
                         <span>⭐⭐⭐⭐⭐ มากที่สุด | ⭐⭐⭐⭐ มาก | ⭐⭐⭐ ปานกลาง | ⭐⭐ น้อย | ⭐ น้อยที่สุด</span>
                     </div>
 
+                    <!-- รายการทั้ง 5 ด้าน แสดงปุ่มกดเลือก 5 ระดับพร้อมดาว -->
                     <div id="pubEvalCriteriaContainer" class="space-y-3"></div>
 
+                    <!-- กล่องสรุปคะแนนรวม -->
                     <div class="bg-lime-50 border-2 border-[#7CB342] rounded-xl p-4 flex items-center justify-between">
                         <div>
                             <div class="text-xs font-bold text-slate-600">คะแนนประเมินรวมของคุณ</div>
@@ -356,6 +358,7 @@
                         </div>
                     </div>
 
+                    <!-- ข้อเสนอแนะเพิ่มเติม (ไม่บังคับกรอก และไม่มีช่องชื่อผู้ประเมิน) -->
                     <div class="text-xs">
                         <label class="block font-bold text-slate-700 mb-1">ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)</label>
                         <textarea id="pubEvalNoteInput" rows="2" placeholder="พิมพ์ข้อเสนอแนะหรือความคิดเห็นเพิ่มเติมต่อโครงการนี้ (ถ้ามี)"
@@ -471,7 +474,7 @@
     </div>
 
     <script>
-        // ใส่ลิงก์ Web App (/exec) ของ Google Apps Script ที่ใช้งานจริงของคุณตรงนี้
+        // กรุณาแทนที่ค่าด้านล่างด้วย URL ของ Google Apps Script Web App (/exec) ที่ใช้งานจริงของคุณ
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzgpatmVkmii8uQ-OAknrfi-HwRt8mYOxRI_Y-I5S8lVxleeiurInYt3VRU1l4avGg/exec";
 
         const FISCAL_MONTHS = [
@@ -790,6 +793,9 @@
             lucide.createIcons();
         }
 
+        // =========================================================================
+        // ระบบประเมินผลสำหรับประชาชน (เลือกระดับ 5 ดาว ไม่มีช่องชื่อผู้ประเมิน)
+        // =========================================================================
         function renderPublicEvaluationList() {
             const term = (document.getElementById('pubEvalSearchInput')?.value || '').toLowerCase().trim();
             const dept = document.getElementById('pubEvalDeptFilter')?.value || 'ALL';
