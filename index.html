@@ -29,7 +29,7 @@ h1, h2, h3, h4, .font-heading {
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-<!-- Top Navigation / Header (หน้าตาเดิม ไม่มีปุ่มประเมินด้านบน) -->
+<!-- Top Navigation / Header -->
 <header class="sticky top-0 z-30 shadow-md">
   <div class="grid grid-cols-5 h-1 w-full">
     <div class="bg-[#E64A19]"></div>
@@ -78,7 +78,6 @@ h1, h2, h3, h4, .font-heading {
 
   <!-- KPI Summary Cards (4 กล่องขนาดกะทัดรัด) -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
-    <!-- 1. โครงการทั้งหมด -->
     <button type="button" onclick="resetFilters()" title="คลิกเพื่อแสดงโครงการทั้งหมด"
       class="text-left bg-[#0088CC] hover:bg-[#0073AD] text-white rounded-xl p-2.5 sm:p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between">
       <div class="flex items-center justify-between gap-1">
@@ -96,7 +95,6 @@ h1, h2, h3, h4, .font-heading {
       </div>
     </button>
 
-    <!-- 2. ระหว่างดำเนินการ -->
     <button type="button" onclick="filterByStatus('IN_PROGRESS')"
       class="text-left bg-[#F57C00] hover:bg-[#EF6C00] text-white rounded-xl p-2.5 sm:p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between">
       <div class="flex items-center justify-between gap-1">
@@ -114,7 +112,6 @@ h1, h2, h3, h4, .font-heading {
       </div>
     </button>
 
-    <!-- 3. ครบกำหนด -->
     <button type="button" onclick="filterByStatus('DUE_PENDING')"
       class="text-left bg-[#E64A19] hover:bg-[#D84315] text-white rounded-xl p-2.5 sm:p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between">
       <div class="flex items-center justify-between gap-1">
@@ -132,7 +129,6 @@ h1, h2, h3, h4, .font-heading {
       </div>
     </button>
 
-    <!-- 4. รายงานผลแล้ว -->
     <button type="button" onclick="filterByStatus('REPORTED')"
       class="text-left bg-[#7CB342] hover:bg-[#689F38] text-white rounded-xl p-2.5 sm:p-3 shadow-xs transition cursor-pointer group flex flex-col justify-between">
       <div class="flex items-center justify-between gap-1">
@@ -171,9 +167,15 @@ h1, h2, h3, h4, .font-heading {
           บัญชีโครงการ (<span id="filteredCount" class="text-[#0088CC]">0</span> รายการ)
         </h2>
       </div>
-      <button id="btnResetFilter" type="button" onclick="resetFilters()" class="hidden text-xs font-semibold text-[#0088CC] hover:underline cursor-pointer">
-        แสดงทั้งหมด
-      </button>
+      <div class="flex items-center gap-3">
+        <button id="btnResetFilter" type="button" onclick="resetFilters()" class="hidden text-xs font-semibold text-[#0088CC] hover:underline cursor-pointer">
+          แสดงทั้งหมด
+        </button>
+        <button type="button" onclick="loadPublicDataFromGAS()" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-[#0088CC] cursor-pointer" title="รีเฟรชข้อมูลล่าสุด">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>อัปเดตข้อมูล</span>
+        </button>
+      </div>
     </div>
 
     <!-- Desktop Table View -->
@@ -297,7 +299,6 @@ h1, h2, h3, h4, .font-heading {
       </div>
 
       <form onsubmit="submitPublicEvaluation(event)" class="p-4 sm:p-6 max-h-[82vh] overflow-y-auto space-y-4 text-xs sm:text-sm">
-        <!-- แสดงชื่อโครงการที่เลือกอัตโนมัติ (ล็อกค่าไว้ ไม่ต้องเลือกซ้ำ) -->
         <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
           <div class="text-[11px] font-bold text-[#00527A] uppercase">โครงการที่ประเมิน</div>
           <div id="evalProjectTitleDisplay" class="font-heading font-bold text-slate-900 text-sm sm:text-base mt-0.5"></div>
@@ -305,7 +306,6 @@ h1, h2, h3, h4, .font-heading {
           <input type="hidden" id="evalProjectNameInput">
         </div>
 
-        <!-- เกณฑ์ความหมายของระดับคะแนน (1 - 5 ดาว) -->
         <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-3 text-[11px] sm:text-xs text-slate-700">
           <div class="font-bold text-amber-900 mb-1">เกณฑ์ระดับคะแนนความพึงพอใจ (1 – 5 ดาว):</div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 font-medium">
@@ -317,10 +317,8 @@ h1, h2, h3, h4, .font-heading {
           </div>
         </div>
 
-        <!-- รายการหัวข้อประเมิน 5 ข้อ -->
         <div id="evalQuestionsContainer" class="space-y-3"></div>
 
-        <!-- ช่องข้อเสนอแนะเพิ่มเติม -->
         <div class="pt-1">
           <label class="block font-bold text-slate-800 mb-1.5">ข้อเสนอแนะเพิ่มเติม (พิมพ์ข้อความ)</label>
           <textarea id="evalCommentInput" rows="3" placeholder="ระบุข้อเสนอแนะหรือความคิดเห็นเพื่อนำไปพัฒนาการดำเนินงานของ อบต.แม่ลอย..."
@@ -375,6 +373,7 @@ h1, h2, h3, h4, .font-heading {
 </div>
 
 <script>
+// *** วาง Web App URL ล่าสุดที่ได้จากการกด Deploy ใน Google Apps Script ตรงนี้ ***
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzgpatmVkmii8uQ-OAknrfi-HwRt8mYOxRI_Y-I5S8lVxleeiurInYt3VRU1l4avGg/exec';
 
 const FISCAL_MONTHS = [
@@ -395,28 +394,28 @@ const FISCAL_MONTHS = [
 const EVALUATION_QUESTIONS = [
   {
     id: 'q1',
-    title: '1. การประชาสัมพันธ์และการเปิดโอกาสให้ประชาชนมีส่วนร่วม',
-    desc: 'ประชาชนได้รับทราบข้อมูลข่าวสารของโครงการอย่างทั่วถึง และมีโอกาสเสนอความต้องการหรือแสดงความคิดเห็น'
+    title: '1. ความสอดคล้องกับแผนพัฒนาท้องถิ่นและความต้องการของประชาชน',
+    desc: 'โครงการมีความสอดคล้องกับปัญหาและตอบสนองความต้องการของประชาชนในพื้นที่'
   },
   {
     id: 'q2',
-    title: '2. ความเหมาะสมของพื้นที่ เวลา และรูปแบบการดำเนินงาน',
-    desc: 'สถานที่ ระยะเวลา หรือขั้นตอนการดำเนินโครงการมีความเหมาะสมและสะดวกต่อประชาชน'
+    title: '2. ความสำเร็จของการดำเนินงานตามวัตถุประสงค์และเป้าหมาย',
+    desc: 'โครงการดำเนินงานได้เรียบร้อย ครบถ้วน และบรรลุตามวัตถุประสงค์ที่กำหนดไว้'
   },
   {
     id: 'q3',
-    title: '3. คุณภาพและผลสำเร็จของการดำเนินโครงการ',
-    desc: 'โครงการดำเนินงานได้เรียบร้อย มีคุณภาพ และบรรลุตามวัตถุประสงค์ที่กำหนดไว้'
+    title: '3. ผลลัพธ์และประโยชน์ที่ประชาชนได้รับจากโครงการ',
+    desc: 'ผลของโครงการช่วยบรรเทาความเดือดร้อนหรือยกระดับคุณภาพชีวิตในพื้นที่ได้จริง'
   },
   {
     id: 'q4',
-    title: '4. การแก้ไขปัญหาและการตอบสนองความต้องการของประชาชน',
-    desc: 'ผลของโครงการช่วยบรรเทาความเดือดร้อน แก้ไขปัญหา หรือยกระดับคุณภาพชีวิตในพื้นที่ได้จริง'
+    title: '4. ประสิทธิภาพและความคุ้มค่าในการใช้งบประมาณ เวลา และพื้นที่',
+    desc: 'สถานที่ ระยะเวลา และงบประมาณที่ดำเนินการมีความเหมาะสมและเกิดความคุ้มค่า'
   },
   {
     id: 'q5',
-    title: '5. ความคุ้มค่าและความเหมาะสมในการจัดทำโครงการในครั้งต่อไป',
-    desc: 'ประโยชน์ที่ประชาชนได้รับมีความคุ้มค่า และเห็นควรให้มีการสานต่อหรือจัดทำโครงการลักษณะนี้ในอนาคต'
+    title: '5. ความพึงพอใจโดยรวมต่อการดำเนินโครงการของ อบต.แม่ลอย',
+    desc: 'ความพึงพอใจภาพรวมและเห็นควรให้มีการสานต่อหรือจัดทำโครงการลักษณะนี้ในอนาคต'
   }
 ];
 
@@ -466,10 +465,13 @@ function setSyncLoading(isLoading, text = "กำลังโหลดข้อ�
 async function loadPublicDataFromGAS() {
   setSyncLoading(true, "กำลังโหลดข้อมูลโครงการ อบต.แม่ลอย...");
   try {
-    const response = await fetch(`${GAS_WEB_APP_URL}?action=getPublicData`, {
+    const response = await fetch(`${GAS_WEB_APP_URL}?action=getPublicData&t=${Date.now()}`, {
       method: 'GET',
       redirect: 'follow'
     });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
     const res = await response.json();
     setSyncLoading(false);
 
@@ -485,7 +487,7 @@ async function loadPublicDataFromGAS() {
         }))
       : [];
 
-    if (res.batches && Object.keys(res.batches).length > 0) {
+    if (res.batches && typeof res.batches === 'object') {
       planBatchesRegistry = res.batches;
     }
     if (Array.isArray(res.changeLogs)) {
@@ -497,7 +499,7 @@ async function loadPublicDataFromGAS() {
   } catch (err) {
     setSyncLoading(false);
     console.error(err);
-    showToast('เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล กรุณารีเฟรชหน้าเว็บ');
+    showToast('เชื่อมต่อฐานข้อมูลไม่ได้ กรุณาตรวจสอบสิทธิ์ Web App (ทุกคน) หรือรีเฟรชหน้าเว็บ');
   }
 }
 
@@ -543,7 +545,6 @@ function updateDashboardStats() {
   document.getElementById('statInProgress').textContent = inProgress;
 }
 
-// สร้างชุดปุ่ม 3 ปุ่มเรียงต่อกันใต้ชื่อโครงการ (ดูรายละเอียด | ดูรายงานผล | ประเมินความพึงพอใจ)
 function buildThreeActionButtons(p) {
   const isReported = p.report !== null;
 
@@ -772,8 +773,10 @@ function openDetailModal(projectId, focusSection = 'DETAIL') {
     id: p.batchId || 'BATCH_2570_MAIN',
     title: p.planRound || 'แผนการดำเนินงานประจำปีงบประมาณ พ.ศ. 2570',
     docFileName: null,
+    docFileUrl: null,
     docDataUrl: null
   };
+  const batchPdfUrl = batchInfo.docFileUrl || batchInfo.docDataUrl || '';
 
   let reportSectionHtml = '';
   if (p.report) {
@@ -873,17 +876,29 @@ function openDetailModal(projectId, focusSection = 'DETAIL') {
         <span>ประวัติการแก้ไขแผนการดำเนินงาน (${revs.length} ครั้ง)</span>
       </div>
       <div class="space-y-2">
-        ${revs.map(rev => `
-          <div class="bg-white p-3 rounded-xl border border-orange-200 text-xs space-y-1">
-            <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-800">
-              <span class="text-[#E65100]">${rev.roundTitle}</span>
-              <span class="text-slate-500 font-normal">อ้างอิง: ${rev.refDoc || '-'} (${rev.date})</span>
+        ${revs.map(rev => {
+          const revLog = planChangeLogs.find(l => l.id === rev.logId);
+          const revPdfUrl = revLog ? (revLog.attachmentUrl || revLog.attachmentDataUrl) : '';
+          return `
+            <div class="bg-white p-3 rounded-xl border border-orange-200 text-xs space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-800">
+                <span class="text-[#E65100]">${rev.roundTitle}</span>
+                <span class="text-slate-500 font-normal">อ้างอิง: ${rev.refDoc || '-'} (${rev.date})</span>
+              </div>
+              <div class="text-slate-600">
+                ช่องที่แก้ไข: <strong>${rev.changedFields.map(f => FIELD_LABELS[f] || f).join(', ')}</strong>
+              </div>
+              ${revPdfUrl ? `
+                <div class="pt-1">
+                  <button type="button" onclick="downloadChangeLogAttachment('${revLog.id}')"
+                    class="inline-flex items-center gap-1 px-3 py-1 bg-[#E64A19] hover:bg-[#D84315] text-white text-[11px] font-bold rounded-lg cursor-pointer">
+                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i><span>ดาวน์โหลดประกาศ PDF (${rev.roundTitle})</span>
+                  </button>
+                </div>
+              ` : ''}
             </div>
-            <div class="text-slate-600">
-              ช่องที่แก้ไข: <strong>${rev.changedFields.map(f => FIELD_LABELS[f] || f).join(', ')}</strong>
-            </div>
-          </div>
-        `).join('')}
+          `;
+        }).join('')}
       </div>
     </div>
   ` : '';
@@ -909,7 +924,7 @@ function openDetailModal(projectId, focusSection = 'DETAIL') {
             <span>ประเมินความพึงพอใจ</span>
           </button>
         ` : ''}
-        ${batchInfo.docDataUrl ? `
+        ${batchPdfUrl ? `
           <button type="button" onclick="downloadSingleBatchDocument('${batchInfo.id}')"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#E64A19] hover:bg-[#D84315] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
             <i data-lucide="file-down" class="w-4 h-4"></i>
@@ -987,7 +1002,8 @@ function closeDetailModal() {
 function openDocumentsArchiveModal() {
   const container = document.getElementById('documentsArchiveList');
   const mainBatch = planBatchesRegistry['BATCH_2570_MAIN'];
-  const hasMainPdf = Boolean(mainBatch && mainBatch.docDataUrl);
+  const mainPdfUrl = mainBatch ? (mainBatch.docFileUrl || mainBatch.docDataUrl) : '';
+  const hasMainPdf = Boolean(mainPdfUrl);
   const mainFileName = (mainBatch && mainBatch.docFileName) || 'ยังไม่ได้อัปโหลดไฟล์ PDF ประกาศใช้';
 
   let html = `
@@ -1029,7 +1045,8 @@ function openDocumentsArchiveModal() {
       const isRev = log.type === 'REVISION';
       const badgeClass = isRev ? 'bg-[#F57C00] text-white' : 'bg-[#0088CC] text-white';
       const typeLabel = isRev ? 'แก้ไขแผนดำเนินงาน' : 'เพิ่มเติมแผนดำเนินงาน';
-      const hasFile = Boolean(log.attachmentDataUrl);
+      const pdfUrl = log.attachmentUrl || log.attachmentDataUrl || '';
+      const hasFile = Boolean(pdfUrl);
 
       return `
         <div class="border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white shadow-2xs">
@@ -1043,7 +1060,7 @@ function openDocumentsArchiveModal() {
             <div class="text-xs">
               ไฟล์ประกาศแนบ (PDF):
               ${hasFile
-                ? `<span class="font-bold text-[#E64A19]">📄 ${log.attachmentName}</span>`
+                ? `<span class="font-bold text-[#E64A19]">📄 ${log.attachmentName || 'เอกสารประกาศ.pdf'}</span>`
                 : `<span class="font-semibold text-amber-600">⚠️ ยังไม่ได้อัปโหลดไฟล์ PDF ประกาศ</span>`
               }
             </div>
@@ -1143,21 +1160,19 @@ function closeEvaluationModal() {
 
 async function submitPublicEvaluation(event) {
   event.preventDefault();
-  const avgScore = (
-    (currentEvalScores.q1 + currentEvalScores.q2 + currentEvalScores.q3 + currentEvalScores.q4 + currentEvalScores.q5) / 5
-  ).toFixed(2);
 
+  // แปลงคะแนน 1-5 ดาว ให้เป็นด้านละ 20 คะแนน (ดาวละ 4 คะแนน รวมเต็ม 100) ให้ตรงกับ Code.gs
   const payload = {
-    action: 'savePublicEvaluation',
-    projectId: document.getElementById('evalProjectIdInput').value,
-    projectName: document.getElementById('evalProjectNameInput').value,
-    q1: currentEvalScores.q1,
-    q2: currentEvalScores.q2,
-    q3: currentEvalScores.q3,
-    q4: currentEvalScores.q4,
-    q5: currentEvalScores.q5,
-    averageScore: Number(avgScore),
-    comment: document.getElementById('evalCommentInput').value.trim()
+    action: 'submitPublicEvaluation',
+    projectId: Number(document.getElementById('evalProjectIdInput').value),
+    evaluation: {
+      score1: Number(currentEvalScores.q1) * 4,
+      score2: Number(currentEvalScores.q2) * 4,
+      score3: Number(currentEvalScores.q3) * 4,
+      score4: Number(currentEvalScores.q4) * 4,
+      score5: Number(currentEvalScores.q5) * 4,
+      note: document.getElementById('evalCommentInput').value.trim()
+    }
   };
 
   setSyncLoading(true, 'กำลังบันทึกผลการประเมินความพึงพอใจ...');
@@ -1165,7 +1180,7 @@ async function submitPublicEvaluation(event) {
     await fetch(GAS_WEB_APP_URL, {
       method: 'POST',
       mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
     setSyncLoading(false);
@@ -1179,11 +1194,11 @@ async function submitPublicEvaluation(event) {
 
 function downloadSingleBatchDocument(batchId) {
   const batch = planBatchesRegistry[batchId];
-  if (!batch || !batch.docDataUrl) {
+  const fileUrl = batch ? (batch.docFileUrl || batch.docDataUrl) : '';
+  if (!fileUrl) {
     showToast('ยังไม่ได้อัปโหลดไฟล์ PDF ของรอบนี้');
     return;
   }
-  const fileUrl = batch.docDataUrl;
   const fileName = batch.docFileName || 'แผนการดำเนินงาน_2570.pdf';
   if (fileUrl.startsWith('http')) {
     window.open(fileUrl, '_blank');
@@ -1200,21 +1215,22 @@ function downloadSingleBatchDocument(batchId) {
 
 function downloadChangeLogAttachment(logId) {
   const log = planChangeLogs.find(l => l.id === logId);
-  if (!log || !log.attachmentDataUrl) {
+  const fileUrl = log ? (log.attachmentUrl || log.attachmentDataUrl) : '';
+  if (!fileUrl) {
     showToast('รอบนี้ยังไม่ได้อัปโหลดไฟล์ PDF ประกาศแนบ');
     return;
   }
-  if (log.attachmentDataUrl.startsWith('http')) {
-    window.open(log.attachmentDataUrl, '_blank');
+  if (fileUrl.startsWith('http')) {
+    window.open(fileUrl, '_blank');
   } else {
     const a = document.createElement('a');
-    a.href = log.attachmentDataUrl;
+    a.href = fileUrl;
     a.download = log.attachmentName || `${log.title}.pdf`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   }
-  showToast(`กำลังเปิดไฟล์ PDF: ${log.attachmentName}`);
+  showToast(`กำลังเปิดไฟล์ PDF: ${log.attachmentName || log.title}`);
 }
 
 function openLightbox(projectId, imgIdx) {
