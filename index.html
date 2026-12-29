@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>แผนการดำเนินงานและผลการดำเนินงาน - อบต.แม่ลอย</title>
-<link rel="icon" type="image/png" href="https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png">
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2344/2344657.png">
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Google Fonts: Prompt & Sarabun -->
@@ -44,7 +44,7 @@ h1, h2, h3, h4, .font-heading {
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div class="flex items-center gap-2.5 sm:gap-3">
           <div class="bg-white p-1.5 rounded-xl shadow-md shrink-0 ring-2 ring-[#FBC02D]/80 flex items-center justify-center">
-            <img src="https://e7.pngegg.com/pngimages/173/494/png-clipart-computer-icons-digital-marketing-business-management-cogs-icon-service-social-media-marketing.png"
+            <img src="https://cdn-icons-png.flaticon.com/512/2344/2344657.png"
                  alt="ไอคอนระบบ" class="w-7 h-7 sm:w-8 sm:h-8 object-contain">
           </div>
           <div class="min-w-0">
@@ -147,15 +147,25 @@ h1, h2, h3, h4, .font-heading {
     </button>
   </div>
 
-  <!-- Single Search Bar -->
-  <div class="relative">
-    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-    <input type="text" id="searchInput" placeholder="พิมพ์คำค้นหาชื่อโครงการ, หมู่บ้าน, หน่วยงาน..."
-      class="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:border-[#0088CC] transition">
-    <button type="button" id="clearSearchBtn" onclick="clearSearchInput()" title="ล้างคำค้นหา"
-      class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full cursor-pointer">
-      <i data-lucide="x" class="w-4 h-4"></i>
-    </button>
+  <!-- Search Bar + Area Filter -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <div class="relative sm:col-span-2">
+      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+      <input type="text" id="searchInput" placeholder="พิมพ์คำค้นหาชื่อโครงการ, หมู่บ้าน, หน่วยงาน..."
+        class="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:border-[#0088CC] transition">
+      <button type="button" id="clearSearchBtn" onclick="clearSearchInput()" title="ล้างคำค้นหา"
+        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div class="relative">
+      <i data-lucide="map-pin" class="w-4 h-4 text-[#0088CC] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+      <select id="areaFilter" onchange="renderTable()"
+        class="w-full pl-10 pr-8 py-2.5 text-sm font-medium bg-white border border-slate-300 rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0088CC] focus:border-[#0088CC] cursor-pointer">
+        <option value="ALL">ทุกพื้นที่ (หมู่ที่ 1–13 / ทั้งหมด)</option>
+      </select>
+    </div>
   </div>
 
   <!-- Projects Table / Card List -->
@@ -495,12 +505,73 @@ async function loadPublicDataFromGAS() {
     }
 
     updateDashboardStats();
+    populateAreaFilter();
     renderTable();
   } catch (err) {
     setSyncLoading(false);
     console.error(err);
     showToast('เชื่อมต่อฐานข้อมูลไม่ได้ กรุณาตรวจสอบสิทธิ์ Web App (ทุกคน) หรือรีเฟรชหน้าเว็บ');
   }
+}
+
+// ตรวจสอบว่าโครงการอยู่ในพื้นที่ที่เลือกหรือไม่
+function matchProjectArea(p, selectedArea) {
+  if (!selectedArea || selectedArea === 'ALL') return true;
+  const text = `${p.location || ''} ${p.name || ''}`.replace(/\s+/g, ' ');
+
+  // กรณีเลือก หมู่ที่ 1 - 13 (ใช้ Regex ป้องกัน "หมู่ที่ 1" ติด "หมู่ที่ 10-13")
+  const mooMatch = selectedArea.match(/^หมู่ที่\s*(\d+)$/);
+  if (mooMatch) {
+    const num = mooMatch[1];
+    const regex = new RegExp(`(หมู่ที่|หมู่|ม\\.)\\s*${num}(?!\\d)`);
+    return regex.test(text);
+  }
+
+  // กรณีเลือกพื้นที่อื่น เช่น ตำบลแม่ลอย, โรงเรียนในเขตพื้นที่, วัดในเขตพื้นที่, อำเภอเทิง
+  return text.includes(selectedArea);
+}
+
+// สร้างตัวเลือกใน Dropdown พื้นที่อัตโนมัติ
+function populateAreaFilter() {
+  const select = document.getElementById('areaFilter');
+  if (!select) return;
+
+  const currentValue = select.value || 'ALL';
+  const optionsHtml = [`<option value="ALL">ทุกพื้นที่ (ทั้งหมด)</option>`];
+
+  // 1. หมู่ที่ 1 - 13
+  const mooGroup = [];
+  for (let i = 1; i <= 13; i++) {
+    const label = `หมู่ที่ ${i}`;
+    mooGroup.push(`<option value="${label}">${label}</option>`);
+  }
+  optionsHtml.push(`<optgroup label="พื้นที่หมู่บ้าน (หมู่ที่ 1–13)">${mooGroup.join('')}</optgroup>`);
+
+  // 2. พื้นที่อื่น ๆ (ดึงค่าจริงจาก location ที่ไม่มีคำว่า หมู่ที่ / ม.)
+  const otherAreas = new Set();
+  const commonOthers = ['ตำบลแม่ลอย', 'โรงเรียนในเขตพื้นที่', 'วัดในเขตพื้นที่', 'อำเภอเทิง'];
+
+  projectsData.forEach(p => {
+    const loc = String(p.location || '').trim();
+    if (!loc || loc === '-') return;
+    if (!/(หมู่ที่|หมู่|ม\.)\s*\d+/.test(loc)) {
+      otherAreas.add(loc);
+    }
+  });
+
+  const mergedOthers = Array.from(new Set([...commonOthers, ...otherAreas]))
+    .filter(item => projectsData.some(p => `${p.location || ''} ${p.name || ''}`.includes(item)));
+
+  if (mergedOthers.length > 0) {
+    optionsHtml.push(
+      `<optgroup label="พื้นที่ส่วนกลาง / หน่วยงานอื่น">` +
+      mergedOthers.map(area => `<option value="${area}">${area}</option>`).join('') +
+      `</optgroup>`
+    );
+  }
+
+  select.innerHTML = optionsHtml.join('');
+  select.value = currentValue;
 }
 
 function getTimelineStatus(project) {
@@ -602,9 +673,13 @@ function renderTable() {
     else clearBtn.classList.add('hidden');
   }
 
+  const areaSelect = document.getElementById('areaFilter');
+  const selectedArea = areaSelect ? areaSelect.value : 'ALL';
+
   const filtered = projectsData.filter(p => {
     const status = getTimelineStatus(p);
     const matchStatus = activeStatusFilter === 'ALL' || status === activeStatusFilter;
+    const matchArea = matchProjectArea(p, selectedArea);
     const matchSearch = !searchTerm ||
       (p.name && p.name.toLowerCase().includes(searchTerm)) ||
       (p.detail && p.detail.toLowerCase().includes(searchTerm)) ||
@@ -612,15 +687,18 @@ function renderTable() {
       (p.dept && p.dept.toLowerCase().includes(searchTerm)) ||
       String(p.budget || '').includes(searchTerm) ||
       (p.planRound && p.planRound.toLowerCase().includes(searchTerm));
-    return matchStatus && matchSearch;
+    return matchStatus && matchArea && matchSearch;
   });
 
   document.getElementById('filteredCount').textContent = filtered.length;
 
   const resetBtn = document.getElementById('btnResetFilter');
   if (resetBtn) {
-    if (activeStatusFilter !== 'ALL' || searchTerm.length > 0) resetBtn.classList.remove('hidden');
-    else resetBtn.classList.add('hidden');
+    if (activeStatusFilter !== 'ALL' || searchTerm.length > 0 || selectedArea !== 'ALL') {
+      resetBtn.classList.remove('hidden');
+    } else {
+      resetBtn.classList.add('hidden');
+    }
   }
 
   const tbody = document.getElementById('projectTableBody');
@@ -1264,6 +1342,8 @@ function resetFilters() {
   activeStatusFilter = 'ALL';
   const searchInput = document.getElementById('searchInput');
   if (searchInput) searchInput.value = '';
+  const areaSelect = document.getElementById('areaFilter');
+  if (areaSelect) areaSelect.value = 'ALL';
   renderTable();
 }
 
