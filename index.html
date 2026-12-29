@@ -515,6 +515,7 @@ async function loadPublicDataFromGAS() {
 }
 
 // ตรวจสอบว่าโครงการอยู่ในพื้นที่ที่เลือกหรือไม่
+// ตรวจสอบว่าโครงการอยู่ในพื้นที่ที่เลือกหรือไม่
 function matchProjectArea(p, selectedArea) {
   if (!selectedArea || selectedArea === 'ALL') return true;
   const text = `${p.location || ''} ${p.name || ''}`.replace(/\s+/g, ' ');
@@ -527,11 +528,16 @@ function matchProjectArea(p, selectedArea) {
     return regex.test(text);
   }
 
-  // กรณีเลือกพื้นที่อื่น เช่น ตำบลแม่ลอย, โรงเรียนในเขตพื้นที่, วัดในเขตพื้นที่, อำเภอเทิง
-  return text.includes(selectedArea);
+  // กรณีเลือก "ตำบลแม่ลอย" = โครงการที่ไม่ใช่ ม.1 - ม.13
+  if (selectedArea === 'ตำบลแม่ลอย') {
+    const anyMooRegex = /(หมู่ที่|หมู่|ม\.)\s*(1[0-3]|[1-9])(?!\d)/;
+    return !anyMooRegex.test(text);
+  }
+
+  return true;
 }
 
-// สร้างตัวเลือกใน Dropdown พื้นที่อัตโนมัติ
+// สร้างตัวเลือกใน Dropdown พื้นที่ (เฉพาะ หมู่ที่ 1–13 และ ตำบลแม่ลอย)
 function populateAreaFilter() {
   const select = document.getElementById('areaFilter');
   if (!select) return;
@@ -539,36 +545,12 @@ function populateAreaFilter() {
   const currentValue = select.value || 'ALL';
   const optionsHtml = [`<option value="ALL">ทุกพื้นที่ (ทั้งหมด)</option>`];
 
-  // 1. หมู่ที่ 1 - 13
-  const mooGroup = [];
   for (let i = 1; i <= 13; i++) {
     const label = `หมู่ที่ ${i}`;
-    mooGroup.push(`<option value="${label}">${label}</option>`);
+    optionsHtml.push(`<option value="${label}">${label}</option>`);
   }
-  optionsHtml.push(`<optgroup label="พื้นที่หมู่บ้าน (หมู่ที่ 1–13)">${mooGroup.join('')}</optgroup>`);
 
-  // 2. พื้นที่อื่น ๆ (ดึงค่าจริงจาก location ที่ไม่มีคำว่า หมู่ที่ / ม.)
-  const otherAreas = new Set();
-  const commonOthers = ['ตำบลแม่ลอย', 'โรงเรียนในเขตพื้นที่', 'วัดในเขตพื้นที่', 'อำเภอเทิง'];
-
-  projectsData.forEach(p => {
-    const loc = String(p.location || '').trim();
-    if (!loc || loc === '-') return;
-    if (!/(หมู่ที่|หมู่|ม\.)\s*\d+/.test(loc)) {
-      otherAreas.add(loc);
-    }
-  });
-
-  const mergedOthers = Array.from(new Set([...commonOthers, ...otherAreas]))
-    .filter(item => projectsData.some(p => `${p.location || ''} ${p.name || ''}`.includes(item)));
-
-  if (mergedOthers.length > 0) {
-    optionsHtml.push(
-      `<optgroup label="พื้นที่ส่วนกลาง / หน่วยงานอื่น">` +
-      mergedOthers.map(area => `<option value="${area}">${area}</option>`).join('') +
-      `</optgroup>`
-    );
-  }
+  optionsHtml.push(`<option value="ตำบลแม่ลอย">ตำบลแม่ลอย (ไม่ระบุหมู่ / ทั้งตำบล)</option>`);
 
   select.innerHTML = optionsHtml.join('');
   select.value = currentValue;
